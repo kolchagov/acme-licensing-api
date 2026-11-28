@@ -31,6 +31,11 @@ class RegisterForm(BootstrapForm, UserCreationForm):
             'iban'
         ])
 
+    def save(self, commit=True):
+        # clean the data and save the user
+        self.cleaned_data['username'] = self.cleaned_data['username'].lower()
+        return super().save(commit=commit)
+
     class Meta(UserCreationForm.Meta):
         model = UserModel
         fields = ('username', 'email', 'first_name', 'last_name', 'is_company', 'company_name', "logo", 'iban')
@@ -63,19 +68,8 @@ class RegisterForm(BootstrapForm, UserCreationForm):
             "logo": "Optional company logo.",
         }
 
-
 class UserDetailForm(BootstrapForm, forms.ModelForm):
     class Meta:
         model = User
         fields = ["username", "first_name", "last_name", "is_company", "company_name", "logo", "iban"]
 
-
-class CustomRegistrationForm(UserCreationForm):
-    class Meta:
-        model = UserModel
-        fields = ('username', 'email', 'first_name', 'last_name', 'is_company', 'company_name', 'iban')
-
-    def save(self, commit=True):
-        # clean the data and save the user
-        self.cleaned_data['username'] = self.cleaned_data['username'].lower()
-        return super().save(commit=commit)
