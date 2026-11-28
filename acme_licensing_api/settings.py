@@ -30,6 +30,10 @@ ALLOWED_HOSTS = []
 
 COMPANY_NAME = 'Acme Ltd.'
 
+## mandatory group names
+DISTRIBUTOR_GROUP = 'Distributor'
+MANAGER_GROUP = 'Manager'
+
 EXTRA_APPS = [
     'accounts',
     'products',

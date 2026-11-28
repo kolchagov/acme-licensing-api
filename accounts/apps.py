@@ -1,17 +1,18 @@
 from django.apps import AppConfig
+from django.conf import settings
 from django.db.models.signals import post_migrate
 
 ALL_ACTIONS = ("add", "change", "delete", "view")
 
 # group name -> [(app_label, model, allowed actions)]
 PERMISSION_GROUPS = {
-    "Manager": [
+    settings.MANAGER_GROUP: [
         ("accounts", "user", ALL_ACTIONS),
         ("licenses", "license", ALL_ACTIONS),
         ("trials", "trial", ALL_ACTIONS),
     ],
     # Distributor can add licenses but not edit them
-    "Distributor": [
+    settings.DISTRIBUTOR_GROUP: [
         ("licenses", "license", ("add", "view")),
         ("trials", "trial", ("view",)),
     ],

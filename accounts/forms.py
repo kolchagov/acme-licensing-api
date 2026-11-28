@@ -1,6 +1,8 @@
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm, UserChangeForm, UserCreationForm
+from django.contrib.auth.models import Group
+from django.conf import settings
 
 from acme_licensing_api.forms import BootstrapForm
 
@@ -62,6 +64,22 @@ class RegisterForm(BootstrapForm, UserCreationForm):
 
     def clean_username(self):
         return self.cleaned_data["username"].lower()
+
+    def clean(self):
+        cleaned_data = super().clean()
+        is_company = cleaned_data.get("is_company")
+        if is_company and not cleaned_data.get("company_name"):
+            self.add_error("company_name", "Company name is required for distributors.")
+        return cleaned_data
+
+    def save(self, commit=True):
+        user = super().save(commit)
+        # user have to be saved first
+        if commit and user.is_company:
+            # Must match the group created in accounts/apps.py.
+            group = Group.objects.get(name=settings.DISTRIBUTOR_GROUP)
+            user.groups.add(group)
+        return user
 
     class Meta(UserCreationForm.Meta):
         model = UserModel
