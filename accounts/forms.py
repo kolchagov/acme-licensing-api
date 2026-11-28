@@ -1,12 +1,41 @@
 from django import forms
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, UserChangeForm, UserCreationForm
 
-from accounts.models import User
 from acme_licensing_api.forms import BootstrapForm
 
 UserModel = get_user_model()
+
+# Shared between the registration and the admin form so labels/placeholders stay in one place.
+PROFILE_WIDGETS = {
+    "username": forms.TextInput(
+        attrs={"placeholder": "topuser"}
+    ),
+    "email": forms.EmailInput(
+        attrs={"placeholder": "j.doe@company.bg"}
+    ),
+    "first_name": forms.TextInput(
+        attrs={"placeholder": "Ivan"}
+    ),
+    "last_name": forms.TextInput(
+        attrs={"placeholder": "Petrov"}
+    ),
+    "company_name": forms.TextInput(
+        attrs={"placeholder": "Acme Distributors Ltd."}
+    ),
+    "iban": forms.TextInput(
+        attrs={"placeholder": "BG00ABCD1234567890"}
+    ),
+}
+
+PROFILE_HELP_TEXTS = {
+    "username": "Used to log in. Letters only.",
+    "email": "Used for password restore and notifications.",
+    "is_company": "Check if this account represents a distributor.",
+    "company_name": "Legal name of the company, required for distributors.",
+    "iban": "IBAN CODE (only for distributors)",
+    "logo": "Optional company logo.",
+}
 
 
 class LoginForm(BootstrapForm, AuthenticationForm):
@@ -31,45 +60,24 @@ class RegisterForm(BootstrapForm, UserCreationForm):
             'iban'
         ])
 
-    def save(self, commit=True):
-        # clean the data and save the user
-        self.cleaned_data['username'] = self.cleaned_data['username'].lower()
-        return super().save(commit=commit)
+    def clean_username(self):
+        return self.cleaned_data["username"].lower()
 
     class Meta(UserCreationForm.Meta):
         model = UserModel
-        fields = ('username', 'email', 'first_name', 'last_name', 'is_company', 'company_name', "logo", 'iban')
-        widgets = {
-            "username": forms.TextInput(
-                attrs={"placeholder": "topuser"}
-            ),
-            "email": forms.EmailInput(
-                attrs={"placeholder": "j.doe@company.bg"}
-            ),
-            "first_name": forms.TextInput(
-                attrs={"placeholder": "Ivan"}
-            ),
-            "last_name": forms.TextInput(
-                attrs={"placeholder": "Petrov"}
-            ),
-            "company_name": forms.TextInput(
-                attrs={"placeholder": "Acme Distributors Ltd."}
-            ),
-            "iban": forms.TextInput(
-                attrs={"placeholder": "BG00ABCD1234567890"}
-            ),
-        }
-        help_texts = {
-            "username": "Used to log in. Letters only.",
-            "email": "Used for password restore and notifications.",
-            "is_company": "Check if this account represents a distributor.",
-            "company_name": "Legal name of the company, required for distributors.",
-            "iban": "IBAN CODE (only for distributors)",
-            "logo": "Optional company logo.",
-        }
+        fields = ['username', 'email', 'first_name', 'last_name',
+                  'is_company', 'company_name', "logo", 'iban']
+        widgets = PROFILE_WIDGETS
+        help_texts = PROFILE_HELP_TEXTS
 
-class UserDetailForm(BootstrapForm, forms.ModelForm):
-    class Meta:
-        model = User
-        fields = ["username", "first_name", "last_name", "is_company", "company_name", "logo", "iban"]
+
+# admin panel form
+class UserDetailForm(UserChangeForm):
+
+    class Meta(UserChangeForm.Meta):
+        model = UserModel
+        fields = ["username", "email", "first_name", "last_name",
+                  "is_company", "company_name", "logo", "iban"]
+        widgets = PROFILE_WIDGETS
+        help_texts = PROFILE_HELP_TEXTS
 
