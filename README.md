@@ -79,3 +79,20 @@ Here is a table, showing all rights in
 The work principle of this project disallows user self-registration. The only user that can create ot delete users is
 one with is_staff set (admin). There is a special menu Accounts, used for user management. User model is registered in
 Django admin, allowing user management from there.
+
+## Error pages
+
+App handles 403, 404 and 500 error codes correctly with proper templates.
+To test it:
+
+- set DEBUG=false
+- set ALLOWED_HOSTS = ["*"]
+- run the server with --insecure flag:
+```
+python manage.py runserver --insecure 
+```
+then test these example urls:
+- 404 with invalid url: http://127.0.0.1:8000/invalid/
+- 403 login with normal or distributor account, try to access foreign account, for
+  example:  http://127.0.0.1:8000/accounts/1/account/
+- 500 with specially prepared url: http://127.0.0.1:8000/server-fault-test/
