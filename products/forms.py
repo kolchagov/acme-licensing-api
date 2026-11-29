@@ -36,8 +36,8 @@ class ProductForm(BootstrapForm, forms.ModelForm):
             "bundled_products": "Bundled products",
         }
         widgets = {
-            "code": forms.TextInput(attrs={"placeholder": "e.g. A01"}),
-            "name": forms.TextInput(attrs={"placeholder": "e.g. Acme Backup Pro"}),
+            "code": forms.TextInput(attrs={"placeholder": "A01"}),
+            "name": forms.TextInput(attrs={"placeholder": "Acme Backup Pro"}),
             "url": forms.URLInput(attrs={"placeholder": "https://example.com/product"}),
             "description": forms.Textarea(
                 attrs={"rows": 3, "placeholder": "Short description shown to customers"}

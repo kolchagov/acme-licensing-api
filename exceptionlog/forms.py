@@ -14,8 +14,8 @@ class ExceptionLogForm(BootstrapForm, forms.ModelForm):
             "message": "Error message",
         }
         widgets = {
-            "ip": forms.TextInput(attrs={"placeholder": "e.g. 192.168.0.10"}),
-            "version": forms.TextInput(attrs={"placeholder": "e.g. 1.2.3"}),
+            "ip": forms.TextInput(attrs={"placeholder": "192.168.0.10"}),
+            "version": forms.TextInput(attrs={"placeholder": "1.2.3"}),
             "message": forms.TextInput(attrs={"placeholder": "Exception message"}),
             "stacktrace": forms.Textarea(
                 attrs={"rows": 5, "placeholder": "Paste the full stack trace here (optional)"}

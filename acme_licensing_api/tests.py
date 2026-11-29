@@ -1,6 +1,6 @@
 from django.test import SimpleTestCase
 
-from acme_licensing_api.utils import luhn_checksum, is_luhn_valid
+from acme_licensing_api.utils import luhn_checksum, is_luhn_valid, parse_trial_code
 
 
 class LuhnTests(SimpleTestCase):
@@ -10,3 +10,18 @@ class LuhnTests(SimpleTestCase):
         self.assertTrue(is_luhn_valid(base + str(luhn_checksum(base))))
         self.assertFalse(is_luhn_valid("110100015"))
         self.assertTrue(is_luhn_valid("110100013"))
+
+
+class ParseTrialCodeTests(SimpleTestCase):
+    def test_splits_into_app_code_and_trial_id(self):
+        self.assertEqual(parse_trial_code("110100013"), ("A01", 1))
+        # app code L22, trial 1234 -> prefix 22, base 22 + 22 + 1234 + check digit
+        base = "22221234"
+        self.assertEqual(
+            parse_trial_code(base + str(luhn_checksum(base))), ("L22", 1234)
+        )
+
+    def test_rejects_bad_codes(self):
+        for code in ("110100015", "11010001", "11O100013"):
+            with self.assertRaises(ValueError):
+                parse_trial_code(code)

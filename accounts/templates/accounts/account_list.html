@@ -45,9 +45,13 @@
                                 {% if user.is_staff %}
                                     <td class="text-nowrap">
                                         <a class="btn btn-sm btn-outline-secondary"
-                                           href="{% url 'admin:accounts_user_change' account.pk %}">Edit</a>
+                                           href="{% url 'admin-account-update' account.pk %}?next={% url 'account-list' %}">
+                                            Edit
+                                        </a>
                                         <a class="btn btn-sm btn-outline-danger"
-                                           href="{% url 'admin:accounts_user_delete' account.pk %}">Delete</a>
+                                           href="{% url 'account-delete' account.pk %}">
+                                            Delete
+                                        </a>
                                     </td>
                                 {% endif %}
                             </tr>

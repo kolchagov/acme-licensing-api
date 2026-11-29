@@ -2,8 +2,17 @@
 {% block title %}{% if object %}Edit license{% else %}Add license{% endif %}{% endblock %}
 {% block content %}
     <main class="py-4">
-        <h1 class="h3 mb-4">{% if object %}Edit license{% else %}Add license{% endif %}</h1>
-        <form method="post" class="card">
+        <div class="row">
+            <div class="col">
+                <h1 class="h3 mb-4">{% if object %}Edit license{% else %}Add license{% endif %}</h1>
+            </div>
+            <div class="col-auto">
+                <a href="{% url 'customer-create' %}?next={% url 'license-create' %}" class="btn btn-primary">
+                    Create customer
+                </a>
+            </div>
+        </div>
+        <form method="post" class="card">`
             <div class="card-body">
                 {% csrf_token %}
                 {% include 'bs5/form.html' %}

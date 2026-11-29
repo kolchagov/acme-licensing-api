@@ -1,16 +1,26 @@
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
+from accounts.mixins import RoleRequiredMixin
 from customers.forms import CustomerForm
 from customers.models import Customer
 
 
-class CustomerListView(LoginRequiredMixin, ListView):
+class DistributorOwnCustomersMixin:
+    """Distributors only see own customers."""
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        if self.request.user.role == "distributor":
+            return queryset.filter(owner=self.request.user)
+        return queryset
+
+
+class CustomerListView(DistributorOwnCustomersMixin, RoleRequiredMixin, ListView):
     model = Customer
 
 
-class CustomerDetailView(LoginRequiredMixin, DetailView):
+class CustomerDetailView(DistributorOwnCustomersMixin, RoleRequiredMixin, DetailView):
     model = Customer
 
     def get_queryset(self):
@@ -18,18 +28,25 @@ class CustomerDetailView(LoginRequiredMixin, DetailView):
         return super().get_queryset().prefetch_related("licenses__trial__app")
 
 
-class CustomerCreateView(LoginRequiredMixin, CreateView):
+class CustomerCreateView(RoleRequiredMixin, CreateView):
     model = Customer
     form_class = CustomerForm
     success_url = reverse_lazy("customers-list")
 
+    def form_valid(self, form):
+        # a distributor's customer is owned by that distributor
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
 
-class CustomerUpdateView(LoginRequiredMixin, UpdateView):
+
+class CustomerUpdateView(RoleRequiredMixin, UpdateView):
     model = Customer
     form_class = CustomerForm
     success_url = reverse_lazy("customers-list")
+    distributor_owner_only = True
 
 
-class CustomerDeleteView(LoginRequiredMixin, DeleteView):
+class CustomerDeleteView(RoleRequiredMixin, DeleteView):
     model = Customer
     success_url = reverse_lazy("customers-list")
+    distributor_owner_only = True

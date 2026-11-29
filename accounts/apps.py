@@ -7,14 +7,17 @@ ALL_ACTIONS = ("add", "change", "delete", "view")
 # group name -> [(app_label, model, allowed actions)]
 PERMISSION_GROUPS = {
     settings.MANAGER_GROUP: [
-        ("accounts", "user", ALL_ACTIONS),
+        ("customers", "customer", ALL_ACTIONS),
         ("licenses", "license", ALL_ACTIONS),
         ("trials", "trial", ALL_ACTIONS),
+        ("products", "product", ALL_ACTIONS),
+        ("exceptionlog", "exceptionlog", ALL_ACTIONS),
     ],
-    # Distributor can add licenses but not edit them
+    # Distributor: own customers in full, licenses without edit/delete, no trials
     settings.DISTRIBUTOR_GROUP: [
+        ("customers", "customer", ALL_ACTIONS),
         ("licenses", "license", ("add", "view")),
-        ("trials", "trial", ("view",)),
+        ("products", "product", ("view",)),
     ],
 }
 

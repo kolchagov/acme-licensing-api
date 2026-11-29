@@ -23,7 +23,7 @@ class TrialForm(BootstrapForm, forms.ModelForm):
             "app": "Application",
         }
         widgets = {
-            "device_sn": forms.TextInput(attrs={"placeholder": "e.g. SN-12345"}),
+            "device_sn": forms.TextInput(attrs={"placeholder": "SN-12345"}),
             "details": forms.Textarea(
                 attrs={"rows": 3, "placeholder": "Optional notes, e.g. Windows 11 / macOS 15"}
             ),

@@ -1,7 +1,9 @@
+from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator, MinLengthValidator
 from django.db import models
+from django.utils.functional import cached_property
 
 class User(AbstractUser):
     is_company = models.BooleanField(
@@ -41,6 +43,17 @@ class User(AbstractUser):
 
     def __str__(self):
         return self.company_name or self.username
+
+    @cached_property
+    def role(self):
+        """One of 'manager', 'distributor' or 'staff' - see accounts/mixins.py."""
+        if self.is_staff or self.is_superuser:
+            return "manager"
+        if self.groups.filter(name=settings.MANAGER_GROUP).exists():
+            return "manager"
+        if self.groups.filter(name=settings.DISTRIBUTOR_GROUP).exists():
+            return "distributor"
+        return "staff"
 
     def _check_company_name(self):
         if self.is_company and not self.company_name:

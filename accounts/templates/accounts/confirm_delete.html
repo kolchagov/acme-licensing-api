@@ -1,0 +1,17 @@
+{% extends 'index.html' %}
+{% block title %}Delete account{% endblock %}
+{% block content %}
+    <main class="py-4">
+        <h1 class="h3 mb-4">Delete account</h1>
+        <form method="post" class="card">
+            <div class="card-body">
+                {% csrf_token %}
+                <p class="mb-0">Delete "{{ object }}"? This cannot be undone.</p>
+            </div>
+            <div class="card-footer d-flex justify-content-end gap-2">
+                <a class="btn btn-outline-secondary" href="{% url 'account-list' %}">Cancel</a>
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </div>
+        </form>
+    </main>
+{% endblock %}

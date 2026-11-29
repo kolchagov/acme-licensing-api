@@ -14,8 +14,8 @@ This project helps manage trial periods and licensing to company customers.
 ### Prerequisites:
 
 1. Backend users need to be created by admin. They can be either company staff or distributor companies.
- If user is a company, company name becomes mandatory, if distributor is willing to receive payments IBAN needs
- to be set. Optionally the companies can have logo (shown in the list)
+   If user is a company, company name becomes mandatory, if distributor is willing to receive payments IBAN needs
+   to be set. Optionally the companies can have logo (shown in the list)
 
 2. The products (apps) need to be created with all required fields (name, code, version)
 
@@ -24,14 +24,14 @@ This project helps manage trial periods and licensing to company customers.
 1. A company product (app or bundle) has its own unique code, composed of one letter and two digits: A01
 
 - Installer app makes POST to backend endpoint by sending its host device serail number and app code. this
- action starts trial period for device
+  action starts trial period for device
 - A device can have multiple apps in different trial stages
 - Each trial record compose a unique licensing key, composed of joined app code (converted to 4 digits)
- and trial record PK (padded with 0 to 4 digits). To that base is appended Luhn check digit to avoid typin or
- spelling errors.
+  and trial record PK (padded with 0 to 4 digits). To that base is appended Luhn check digit to avoid typin or
+  spelling errors.
 
 2. Once customer liked the app and proceed to purchase, the distributor or staff creates a customer record with its
- data.
+   data.
 
 - After payment, Customer gives its trial code and the user license the app by using this code.
 
@@ -50,3 +50,32 @@ Customer can own many products (many-to-many relation)
 
 The apps can upload exceptions in the company's backed, using POST API requests.
 These records can be analyzed by staff and ticketed to fix the found errors.
+
+## Permission groups
+
+The app has 2 permission groups: Distributor and Manager. Together they form three types of rights to registered users:
+
+1. User without group is a company staff - regular user, responsible for managing trials and licenses for company
+   users, calling on the support line. Company staff also has RO rights to Exceptions, so they can be analyzed and
+   feeded to ticketing system. Regular company users can't add new products.
+2. User in Distributor group is a company distributing our products. They have limited access to the company customers -
+   limited to their own ones. These users have no access to exception logs and trial records. Licensing is done using
+   trial code provided by the customer
+3. Manager group users have full rights, but can't register new user accounts
+
+Here is a table, showing all rights in
+
+| Resource   | Staff (auth, no group)         | Manager group | Distributor group                     | Accounts (admin) |
+|------------|--------------------------------|---------------|---------------------------------------|------------------|
+| customers  | full CRUD                      | full CRUD     | CRUD own only                         | -                |
+| licenses   | full CRUD                      | full CRUD     | using trial codes, own customers only | -                |
+| trials     | full CRUD                      | full CRUD     | RO (list/detail)                      | -                |
+| products   | RO (list/detail)               | full CRUD     | RO (list/detail)                      | -                |
+| exceptions | RO list/detail only, no delete | full CRUD     | deny                                  | -                |
+| accounts   | (AccountListView)              | deny          | deny                                  | is_staff only    |
+
+## User management
+
+The work principle of this project disallows user self-registration. The only user that can create ot delete users is
+one with is_staff set (admin). There is a special menu Accounts, used for user management. User model is registered in
+Django admin, allowing user management from there.

@@ -4,7 +4,9 @@
     <main class="py-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h1 class="h3 mb-0">Exception log</h1>
-            <a class="btn btn-primary" href="{% url 'exceptionlog-create' %}">Add entry</a>
+            {% if user.role == 'manager' %}
+                <a class="btn btn-primary" href="{% url 'exceptionlog-create' %}">Add entry</a>
+            {% endif %}
         </div>
         <div class="card">
             {% if object_list %}
@@ -31,7 +33,9 @@
                                 <td><a href="{% url 'exceptionlog-details' log.pk %}">{{ log.message }}</a></td>
                                 <td>{{ log.ip|default:"-" }}</td>
                                 <td class="text-nowrap">
-                                    <a class="btn btn-sm btn-outline-danger" href="{% url 'exceptionlog-delete' log.pk %}">Delete</a>
+                                    {% if user.role == 'manager' %}
+                                        <a class="btn btn-sm btn-outline-danger" href="{% url 'exceptionlog-delete' log.pk %}">Delete</a>
+                                    {% endif %}
                                 </td>
                             </tr>
                         {% endfor %}

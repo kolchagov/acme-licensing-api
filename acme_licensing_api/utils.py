@@ -12,6 +12,7 @@ def convert_code(code):
 
 def luhn_checksum(base):
     """Return the Luhn check digit for base, ready to append to it."""
+
     def digits_of(n):
         return [int(digit) for digit in str(n)]
 
@@ -33,3 +34,18 @@ def is_luhn_valid(check_number):
 def trial_code_generator(trial) -> str:
     base = convert_code(trial.app.code) + f"{trial.pk:04}"
     return base + str(luhn_checksum(base))
+
+
+def parse_trial_code(trial_code):
+    """
+    parse trial code and return tuple: (app_code, trial_id)
+    :param trial_code: valid trial code
+    :return: (app_code, trial_id)
+    """
+    if not is_luhn_valid(trial_code):
+        raise ValueError("Invalid trial code")
+    # trial pk is bundled in the code
+    trial_id = trial_code[4:-1]
+    app_digits = trial_code[:4]
+    app_code = chr(ord('A') + int(app_digits[:2]) - 11) + app_digits[2:]
+    return app_code, int(trial_id)

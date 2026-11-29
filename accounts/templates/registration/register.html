@@ -5,7 +5,7 @@
         <div class="row">
             <div class="col-12 col-md-6 mx-auto">
                 <h1 class="h3 mb-4">Register</h1>
-                <form method="post" class="card">
+                <form method="post" enctype="multipart/form-data" class="card">
                     <div class="card-body">
                         {% include 'bs5/form.html' %}
                         {% csrf_token %}

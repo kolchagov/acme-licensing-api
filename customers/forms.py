@@ -13,7 +13,7 @@ class CustomerForm(BootstrapForm, forms.ModelForm):
         cleaned["uic"] = uic
         cleaned["vat"] = vat
         # a Bulgarian VAT number embeds the 9-digit UIC
-        if vat.startswith("BG") and len(uic) == 9 and vat[2:] != uic:
+        if vat.startswith("BG") and len(uic) == 9 and 11< len(vat) > 15:
             self.add_error("vat", "VAT number must match the UIC for Bulgarian customers.")
         return cleaned
 
@@ -24,23 +24,22 @@ class CustomerForm(BootstrapForm, forms.ModelForm):
             "name": "Customer name",
             "address": "Billing address",
             "uic": "UIC",
-            "vat": "VAT number",
+            "vat": "VAT number, if company is registered",
             "phone": "Phone number",
         }
         widgets = {
-            "name": forms.TextInput(attrs={"placeholder": "e.g. Techno Market Ltd."}),
-            "address": forms.TextInput(attrs={"placeholder": "e.g. 12 Vitosha Blvd., Sofia"}),
-            "contact_person": forms.TextInput(attrs={"placeholder": "e.g. Ivan Petrov"}),
+            "name": forms.TextInput(attrs={"placeholder": "Techno Market Ltd."}),
+            "address": forms.TextInput(attrs={"placeholder": "12 Vitosha Blvd., Sofia"}),
+            "contact_person": forms.TextInput(attrs={"placeholder": "Ivan Petrov"}),
             "uic": forms.TextInput(attrs={"placeholder": "9 to 13 digits"}),
-            "vat": forms.TextInput(attrs={"placeholder": "e.g. BG203456789"}),
-            "phone": forms.TextInput(attrs={"placeholder": "e.g. +359 2 9876543"}),
-            "email": forms.EmailInput(attrs={"placeholder": "e.g. office@company.bg"}),
+            "vat": forms.TextInput(attrs={"placeholder": "BG203456789"}),
+            "phone": forms.TextInput(attrs={"placeholder": "+359 2 9876543"}),
+            "email": forms.EmailInput(attrs={"placeholder": "office@company.bg"}),
         }
         error_messages = {
             "name": {"required": "Customer name is required."},
             "contact_person": {"required": "Contact person is required."},
             "uic": {"required": "UIC is required."},
-            "vat": {"required": "VAT number is required."},
             "phone": {"required": "Phone number is required."},
             "email": {
                 "required": "Email is required.",

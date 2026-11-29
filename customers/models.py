@@ -45,8 +45,9 @@ class Customer(models.Model):
 
     vat = models.CharField(
         max_length=11,
-        unique=True,
         verbose_name="VAT number",
+        blank=True,
+        default="",
         validators=[
             RegexValidator(
                 r'^[A-Z]{2}\d{9}$',
@@ -56,7 +57,7 @@ class Customer(models.Model):
         error_messages={
             'unique': 'A customer with this VAT number already exists.',
         },
-        help_text="Two-letter country code followed by 9 digits, e.g. BG123456789.",
+        help_text="Two-letter country code followed by 9-13 digits, e.g. BG123456789.",
     )
 
     phone = models.CharField(
@@ -78,6 +79,16 @@ class Customer(models.Model):
         blank=True,
         related_name='customers',
         help_text="Products this customer is entitled to.",
+    )
+
+    # distributor that owns this customer. company staff creates un-owned customers
+    owner = models.ForeignKey(
+        to='accounts.User',
+        on_delete=models.SET_NULL, # important, to keep licenses
+        null=True,
+        blank=True,
+        related_name='owned_customers',
+        help_text="Account responsible for this customer.",
     )
 
     def __str__(self):

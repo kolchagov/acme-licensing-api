@@ -17,91 +17,55 @@
                     <li class="nav-item">
                         <a class="nav-link" aria-current="page" href="{% url 'home' %}">Home</a>
                     </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="customersDropdown" role="button"
-                           data-bs-toggle="dropdown" aria-expanded="false">
-                            Customers
-                        </a>
-                        <ul class="dropdown-menu" aria-labelledby="customersDropdown">
-                            <li>
-                                <a class="dropdown-item" href="{% url 'customers-list' %}">All customers</a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{% url 'customer-create' %}">New customer</a>
-                            </li>
-                        </ul>
+                    <li>
+                        <a class="nav-link" href="{% url 'customers-list' %}">Customers</a>
                     </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="trialsDropdown" role="button"
-                           data-bs-toggle="dropdown" aria-expanded="false">
-                            Trials
-                        </a>
-                        <ul class="dropdown-menu" aria-labelledby="trialsDropdown">
-                            <li>
-                                <a class="dropdown-item" href="{% url 'trial-list' %}">All trials</a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{% url 'trial-create' %}">New trial</a>
-                            </li>
-                        </ul>
+                    {% if user.role != 'distributor' %}
+                        <li>
+                            <a class="nav-link" href="{% url 'trial-list' %}">Trial records</a>
+                        </li>
+                    {% endif %}
+                    <li>
+                        <a class="nav-link" href="{% url 'license-list' %}">Licenses</a>
                     </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="licensesDropdown" role="button"
-                           data-bs-toggle="dropdown" aria-expanded="false">
-                            Licenses
-                        </a>
-                        <ul class="dropdown-menu" aria-labelledby="licensesDropdown">
-                            <li>
-                                <a class="dropdown-item" href="{% url 'license-list' %}">All licenses</a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{% url 'license-create' %}">New license</a>
-                            </li>
-                        </ul>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="productsDropdown" role="button"
-                           data-bs-toggle="dropdown" aria-expanded="false">
-                            Products
-                        </a>
-                        <ul class="dropdown-menu" aria-labelledby="productsDropdown">
-                            <li>
-                                <a class="dropdown-item" href="{% url 'product-list' %}">All products</a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{% url 'product-create' %}">New product</a>
-                            </li>
-                        </ul>
+                    <li>
+                        <a class="nav-link" href="{% url 'product-list' %}">Products</a>
                     </li>
 
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="exceptionsDropdown" role="button"
-                           data-bs-toggle="dropdown" aria-expanded="false">
-                            Exceptions
-                        </a>
-                        <ul class="dropdown-menu" aria-labelledby="exceptionsDropdown">
-                            <li>
-                                <a class="dropdown-item" href="{% url 'exceptionlog-list' %}">All exceptions</a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{% url 'exceptionlog-create' %}">New exception</a>
-                            </li>
-                        </ul>
-                    </li>
-                    {% if user.is_staff %}
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'admin:index' %}">Administration</a>
+                    {% if user.role != 'distributor' %}
+                        <li>
+                            <a class="nav-link" href="{% url 'exceptionlog-list' %}">Exceptions</a>
                         </li>
                     {% endif %}
                 </ul>
             {% else %}
-                <h2>{% company_name %} licensing backend</h2>
+                <h2>{% company_name %}, welcome</h2>
             {% endif %}
 
             <ul class="ms-auto navbar-nav">
-                {% if user.is_authenticated %}
+                {% if user.is_staff %}
                     <li class="nav-item">
-                        <span class="navbar-text me-2">{{ user }}</span>
+                        <a class="nav-link" href="{% url 'account-list' %}">Accounts</a>
+                    </li>
+                {% endif %}
+                {% if user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle border" href="#" id="accountMenu" role="button"
+                           data-bs-toggle="dropdown" aria-expanded="false">
+                            {{ user }}
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="accountMenu">
+                            <li class="nav-item">
+                                <a href="{% url 'account-update' user.pk %}" class="nav-link">
+                                    Edit profile
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{% url 'password-change' user.pk %}" class="nav-link">
+                                    Change password
+                                </a>
+                            </li>
+                        </ul>
                     </li>
                     <li class="nav-item">
                         <form method="post" action="{% url 'logout' %}">
@@ -110,9 +74,6 @@
                         </form>
                     </li>
                 {% else %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'register' %}">Register</a>
-                    </li>
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'login' %}">Log in</a>
                     </li>
