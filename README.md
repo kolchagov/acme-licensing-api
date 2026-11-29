@@ -5,6 +5,37 @@ The idea is to give staff a central place to manage licenses, ease support and e
 The app will be hybrid type - containing backend web UI and REST API for clients (licensed programs).
 REST API will let client applications check whether a license or trial is still valid.
 
+## Setup
+
+Requires Python 3.12+.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env      # then set SECRET_KEY
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+Environment variables live in `.env` (gitignored; see `.env.example`):
+
+| Variable        | Default                  | Purpose                                     |
+|-----------------|--------------------------|---------------------------------------------|
+| `SECRET_KEY`    | `change-me`              | Required when `DEBUG=False`                 |
+| `DEBUG`         | `True`                   | Set `False` in production                   |
+| `ALLOWED_HOSTS` | `127.0.0.1`              | Comma-separated hostnames                   |
+| `MEDIA_ROOT`    | `media`                  | Uploaded files directory                    |
+| `DB_ENGINE`     | `django.db.backends.sqlite3` | Database backend                        |
+| `DB_NAME`       | `db.sqlite3`             | Database name or path                       |
+| `DB_USER`       | empty                    | Database user                               |
+| `DB_PASSWORD`   | empty                    | Database password                           |
+| `DB_HOST`       | empty                    | Database host                               |
+| `DB_PORT`       | empty                    | Database port                               |
+
+The app still runs without a `.env`, using the development defaults.
+
 ## Idea explanation and workflow
 
 Acme company has several software applications (products), that embrace the try before buy license principle.
@@ -85,8 +116,8 @@ Django admin, allowing user management from there.
 App handles 403, 404 and 500 error codes correctly with proper templates.
 To test it:
 
-- set DEBUG=false
-- set ALLOWED_HOSTS = ["*"]
+- set `DEBUG=False` in `.env`
+- set `ALLOWED_HOSTS=localhost,127.0.0.1` in `.env`
 - run the server with --insecure flag:
 ```
 python manage.py runserver --insecure 

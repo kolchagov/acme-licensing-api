@@ -1,5 +1,6 @@
 {% extends 'index.html' %}
 {% block title %}Products{% endblock %}
+{% load badge_code %}
 {% block content %}
     <main class="py-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
@@ -24,16 +25,16 @@
                         {% for product in object_list %}
                             <tr>
                                 <td>
-                                    <span class="badge text-bg-light border font-monospace">
-                                        {{ product.code }}
-                                    </span>
+                                    {{ product.code|badge_code }}
                                 </td>
                                 <td><a href="{% url 'product-details' product.pk %}">{{ product.name }}</a></td>
                                 <td>{{ product.url|default:"-" }}</td>
                                 <td class="text-nowrap">
                                     {% if user.role == 'manager' %}
-                                        <a class="btn btn-sm btn-outline-secondary" href="{% url 'product-edit' product.pk %}">Edit</a>
-                                        <a class="btn btn-sm btn-outline-danger" href="{% url 'product-delete' product.pk %}">Delete</a>
+                                        <a class="btn btn-sm btn-outline-secondary"
+                                           href="{% url 'product-edit' product.pk %}">Edit</a>
+                                        <a class="btn btn-sm btn-outline-danger"
+                                           href="{% url 'product-delete' product.pk %}">Delete</a>
                                     {% endif %}
                                 </td>
                             </tr>
