@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.urls import reverse_lazy
 from django.views.generic import DetailView, ListView
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
@@ -12,6 +13,7 @@ ALL_ROLES = ("manager", "staff")
 class TrialListView(RoleRequiredMixin, ListView):
     model = Trial
     roles = ALL_ROLES
+    paginate_by = settings.PAGE_SIZE
 
 
 class TrialDetailView(RoleRequiredMixin, DetailView):

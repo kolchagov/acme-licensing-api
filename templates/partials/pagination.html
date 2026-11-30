@@ -1,0 +1,23 @@
+{# Prev/next pager for ListViews with paginate_by. Preserves other query params. #}
+{% if is_paginated %}
+    <div class="card-footer d-flex justify-content-between align-items-center">
+        <span class="text-body-secondary small">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            ({{ page_obj.paginator.count }} total)
+        </span>
+        <div class="btn-group btn-group-sm">
+            {% if page_obj.has_previous %}
+                <a class="btn btn-outline-secondary"
+                   href="{% querystring page=page_obj.previous_page_number %}">Previous</a>
+            {% else %}
+                <span class="btn btn-outline-secondary disabled">Previous</span>
+            {% endif %}
+            {% if page_obj.has_next %}
+                <a class="btn btn-outline-secondary"
+                   href="{% querystring page=page_obj.next_page_number %}">Next</a>
+            {% else %}
+                <span class="btn btn-outline-secondary disabled">Next</span>
+            {% endif %}
+        </div>
+    </div>
+{% endif %}

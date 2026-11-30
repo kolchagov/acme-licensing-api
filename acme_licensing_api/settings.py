@@ -45,6 +45,9 @@ if not DEBUG and SECRET_KEY == "change-me":
 
 COMPANY_NAME = 'Acme Ltd.'
 
+# ListView page size, overridable per environment.
+PAGE_SIZE = int(os.getenv('PAGE_SIZE', 10))
+
 ## mandatory group names
 DISTRIBUTOR_GROUP = 'Distributor'
 MANAGER_GROUP = 'Manager'

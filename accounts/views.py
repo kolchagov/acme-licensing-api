@@ -1,5 +1,6 @@
 from typing import Any
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.shortcuts import render
@@ -52,6 +53,8 @@ class DeleteAccountView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
 class AccountListView(LoginRequiredMixin, UserPassesTestMixin, ListView):
     model = UserModel
     template_name = 'accounts/account_list.html'
+    paginate_by = settings.PAGE_SIZE
+    ordering = ["username"]
 
     def test_func(self):
         # admin-only access

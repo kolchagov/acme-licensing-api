@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.urls import reverse_lazy
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
@@ -18,6 +19,7 @@ class DistributorOwnCustomersMixin:
 
 class CustomerListView(DistributorOwnCustomersMixin, RoleRequiredMixin, ListView):
     model = Customer
+    paginate_by = settings.PAGE_SIZE
 
 
 class CustomerDetailView(DistributorOwnCustomersMixin, RoleRequiredMixin, DetailView):

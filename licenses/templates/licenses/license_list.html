@@ -8,6 +8,7 @@
         </div>
         <div class="card">
             {% include 'licenses/license_table.html' with licenses=object_list show_customer=True %}
+            {% include 'partials/pagination.html' %}
         </div>
     </main>
 {% endblock %}

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.urls import reverse_lazy
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
@@ -21,6 +22,8 @@ class DistributorOwnLicensesMixin:
 class LicenseListView(DistributorOwnLicensesMixin, RoleRequiredMixin, ListView):
     model = License
     roles = ALL_ROLES
+    paginate_by = settings.PAGE_SIZE
+    ordering = ["-license_date", "-id"]
 
 
 class LicenseDetailView(DistributorOwnLicensesMixin, RoleRequiredMixin, DetailView):

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.urls import reverse_lazy
 from django.views.generic import ListView, CreateView, DetailView, DeleteView
 
@@ -10,6 +11,7 @@ class ExceptionLogListView(RoleRequiredMixin, ListView):
     model = ExceptionLog
     ordering = ["-timestamp"]
     roles = ("manager", "staff")
+    paginate_by = settings.PAGE_SIZE
 
 
 class ExceptionLogCreateView(RoleRequiredMixin, CreateView):
