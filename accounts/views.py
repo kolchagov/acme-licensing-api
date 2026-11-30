@@ -14,7 +14,7 @@ UserModel = get_user_model()
 class RegisterView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
     form_class = RegisterForm
     template_name = 'registration/register.html'
-    success_url = reverse_lazy('login')
+    success_url = reverse_lazy('account-list')
 
     def test_func(self):
         return self.request.user.is_staff

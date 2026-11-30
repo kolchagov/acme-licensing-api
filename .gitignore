@@ -40,3 +40,9 @@ dist/
 media/
 # Local demo seed script
 seed.py
+
+# DB dumps for deployment
+deploy/*.sql.gz
+
+# Postgres data directory (bind-mounted in docker-compose)
+postgres/
