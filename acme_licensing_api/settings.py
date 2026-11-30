@@ -32,6 +32,9 @@ DEBUG = os.getenv('DEBUG', 'True') == 'True'
 
 ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', '127.0.0.1').split(',')
 
+# Required for POST forms/admin behind a proxy on http(s)://<host> with DEBUG=False.
+CSRF_TRUSTED_ORIGINS = os.getenv('CSRF_TRUSTED_ORIGINS', '').split(',')
+
 # for protection
 if not DEBUG and SECRET_KEY == "change-me":
     raise ImproperlyConfigured(
