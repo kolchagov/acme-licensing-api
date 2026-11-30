@@ -127,10 +127,10 @@ python manage.py runserver --insecure
 
 then test these example urls:
 
-- 404 with invalid url: http://127.0.0.1:8000/invalid/
+- 404 with invalid url: http://127.0.0.1:8000/invalid/, AWS: http://13.63.135.211/ivalid/
 - 403 login with normal or distributor account, try to access foreign account, for
-  example:  http://127.0.0.1:8000/accounts/1/account/
-- 500 with specially prepared url: http://127.0.0.1:8000/server-fault-test/
+  example:  http://127.0.0.1:8000/accounts/1/account/, AWS: http://13.63.135.211/accounts/1/account/
+- 500 with specially prepared url: http://127.0.0.1:8000/server-fault-test/, AWS http://13.63.135.211/server-fault-test/
 
 ## AWS Deployment
 
@@ -217,6 +217,23 @@ Now the app is ready to use.
 
 Database is preloaded with some data for easier testing. The data folder is outside docker container, so it persists on
 docker image rebuild.
+
+Preloaded user accounts with their type:
+AWS (deployed) database, 12 accounts all with same password: `Acme!2026`:
+
+| username | type |
+|---|---|
+| admin | admin |
+| g.petrov | manager |
+| delta_cloud | distributor |
+| nova_soft | distributor |
+| orbit_labs | distributor |
+| quantum_web | distributor |
+| vertex_systems | distributor |
+| e.dimitrova | staff |
+| m.ivanova | staff |
+| s.kolev | staff |
+| v.stoyanova | staff |
 
 ## Apply project changes in AWS
 To apply further commits use the following procedure:

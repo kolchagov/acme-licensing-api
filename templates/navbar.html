@@ -50,7 +50,7 @@
                 {% endif %}
                 {% if user.is_authenticated %}
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle border" href="#" id="accountMenu" role="button"
+                        <a class="nav-link dropdown-toggle border border-2" href="#" id="accountMenu" role="button"
                            data-bs-toggle="dropdown" aria-expanded="false">
                             {{ user }}
                         </a>
@@ -88,7 +88,7 @@
             const links = document.querySelectorAll('.nav-link:not(.dropdown-toggle), .dropdown-item');
             links.forEach(link => {
                 if (new URL(link.href).pathname === url) {
-                    link.classList.add('active');
+                    link.classList.add('active', 'border');
                 }
             });
         })()
