@@ -10,6 +10,11 @@
 <body class="d-flex flex-column min-vh-100">
 {% include "navbar.html" %}
 <div class="container">
+    {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} mt-3" role="alert">
+            {{ message }}
+        </div>
+    {% endfor %}
     {% block content %}
     {% endblock %}
 </div>
