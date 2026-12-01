@@ -26,15 +26,20 @@
                         <tbody>
                         {% for log in object_list %}
                             <tr>
-                                <td>{{ log.timestamp }}</td>
+                                <td><span class="text-nowrap">{{ log.timestamp|date:"Y-m-d H:i:s" }}</span></td>
                                 <td>{{ log.app }}</td>
                                 <td>{{ log.version }}</td>
                                 <td>{{ log.level }}</td>
-                                <td><a href="{% url 'exceptionlog-details' log.pk %}">{{ log.message }}</a></td>
+                                <td>
+                                    <a href="{% url 'exceptionlog-details' log.pk %}">
+                                        {{ log.message|truncatechars:50 }}
+                                    </a>
+                                </td>
                                 <td>{{ log.ip|default:"-" }}</td>
                                 <td class="text-nowrap">
                                     {% if user.role == 'manager' %}
-                                        <a class="btn btn-sm btn-outline-danger" href="{% url 'exceptionlog-delete' log.pk %}">Delete</a>
+                                        <a class="btn btn-sm btn-outline-danger"
+                                           href="{% url 'exceptionlog-delete' log.pk %}">Delete</a>
                                     {% endif %}
                                 </td>
                             </tr>
