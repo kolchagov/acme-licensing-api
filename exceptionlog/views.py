@@ -1,10 +1,12 @@
 from django.conf import settings
 from django.urls import reverse_lazy
+from django.utils.dateparse import parse_date
 from django.views.generic import ListView, CreateView, DetailView, DeleteView
 
 from accounts.mixins import RoleRequiredMixin
 from exceptionlog.forms import ExceptionLogForm
 from exceptionlog.models import ExceptionLog
+from products.models import Product
 
 
 class ExceptionLogListView(RoleRequiredMixin, ListView):
@@ -12,6 +14,30 @@ class ExceptionLogListView(RoleRequiredMixin, ListView):
     ordering = ["-timestamp"]
     roles = ("manager", "staff")
     paginate_by = settings.PAGE_SIZE
+
+    def get_queryset(self):
+        queryset = super().get_queryset().select_related("app")
+        params = self.request.GET
+        app = params.get("app", "")
+        level = params.get("level", "")
+        day = parse_date(params.get("timestamp", ""))
+        if day:
+            queryset = queryset.filter(timestamp__date=day)
+        if app.isdigit():
+            queryset = queryset.filter(app_id=app)
+        if level in ExceptionLog.Level.values:
+            queryset = queryset.filter(level=level)
+        for field in ("version", "message", "ip"):
+            value = params.get(field, "").strip()
+            if value:
+                queryset = queryset.filter(**{f"{field}__icontains": value})
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["apps"] = Product.objects.order_by("name", "code")
+        context["levels"] = ExceptionLog.Level.choices
+        return context
 
 
 class ExceptionLogCreateView(RoleRequiredMixin, CreateView):

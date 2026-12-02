@@ -7,6 +7,30 @@
             <a class="btn btn-primary" href="{% url 'license-create' %}">Add license</a>
         </div>
         <div class="card">
+            <div class="card-header">
+                <form method="get" class="row row-cols-lg-auto g-2 align-items-center">
+                    <div class="col-12">
+                        <select name="customer" class="form-select form-select-sm" aria-label="Customer">
+                            <option value="">All customers</option>
+                            {% for customer in customers %}
+                                <option value="{{ customer.pk }}"{% if customer.pk|stringformat:"s" == request.GET.customer %} selected{% endif %}>{{ customer }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <select name="app" class="form-select form-select-sm" aria-label="App">
+                            <option value="">All apps</option>
+                            {% for app in apps %}
+                                <option value="{{ app.pk }}"{% if app.pk|stringformat:"s" == request.GET.app %} selected{% endif %}>{{ app }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-sm btn-primary">Filter</button>
+                        <a class="btn btn-sm btn-outline-secondary" href="{% url 'license-list' %}">Clear</a>
+                    </div>
+                </form>
+            </div>
             {% include 'licenses/license_table.html' with licenses=object_list show_customer=True %}
             {% include 'partials/pagination.html' %}
         </div>

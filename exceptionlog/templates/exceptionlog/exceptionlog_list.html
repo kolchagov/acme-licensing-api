@@ -9,6 +9,50 @@
             {% endif %}
         </div>
         <div class="card">
+            <div class="card-header">
+                <form method="get" class="row row-cols-lg-auto g-2 align-items-center">
+                    <div class="col-12">
+                        <input type="text" name="timestamp" value="{{ request.GET.timestamp }}"
+                               class="form-control form-control-sm" placeholder="Timestamp YYYY-MM-DD"
+                               aria-label="Timestamp">
+                    </div>
+                    <div class="col-12">
+                        <select name="app" class="form-select form-select-sm" aria-label="App">
+                            <option value="">All apps</option>
+                            {% for app in apps %}
+                                <option value="{{ app.pk }}"{% if app.pk|stringformat:"s" == request.GET.app %} selected{% endif %}>{{ app }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <input type="text" name="version" value="{{ request.GET.version }}"
+                               class="form-control form-control-sm" placeholder="Version"
+                               aria-label="Version">
+                    </div>
+                    <div class="col-12">
+                        <select name="level" class="form-select form-select-sm" aria-label="Level">
+                            <option value="">All levels</option>
+                            {% for value, label in levels %}
+                                <option value="{{ value }}"{% if value == request.GET.level %} selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <input type="text" name="message" value="{{ request.GET.message }}"
+                               class="form-control form-control-sm" placeholder="Message"
+                               aria-label="Message">
+                    </div>
+                    <div class="col-12">
+                        <input type="text" name="ip" value="{{ request.GET.ip }}"
+                               class="form-control form-control-sm" placeholder="IP"
+                               aria-label="IP">
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-sm btn-primary">Filter</button>
+                        <a class="btn btn-sm btn-outline-secondary" href="{% url 'exceptionlog-list' %}">Clear</a>
+                    </div>
+                </form>
+            </div>
             {% if object_list %}
                 <div class="card-body p-0 table-responsive">
                     <table class="table table-striped align-middle mb-0">

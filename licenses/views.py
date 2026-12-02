@@ -3,8 +3,10 @@ from django.urls import reverse_lazy
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
 from accounts.mixins import RoleRequiredMixin
+from customers.models import Customer
 from licenses.forms import LicenseForm
 from licenses.models import License
+from products.models import Product
 
 ALL_ROLES = ("manager", "staff", "distributor")
 
@@ -24,6 +26,25 @@ class LicenseListView(DistributorOwnLicensesMixin, RoleRequiredMixin, ListView):
     roles = ALL_ROLES
     paginate_by = settings.PAGE_SIZE
     ordering = ["-license_date", "-id"]
+
+    def get_queryset(self):
+        queryset = super().get_queryset().select_related("customer", "trial__app")
+        customer = self.request.GET.get("customer", "")
+        app = self.request.GET.get("app", "")
+        if customer.isdigit():
+            queryset = queryset.filter(customer_id=customer)
+        if app.isdigit():
+            queryset = queryset.filter(trial__app_id=app)
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        customers = Customer.objects.all()  # Meta.ordering is by name
+        if self.request.user.role == "distributor":
+            customers = customers.filter(owner=self.request.user)
+        context["customers"] = customers
+        context["apps"] = Product.objects.order_by("name", "code")
+        return context
 
 
 class LicenseDetailView(DistributorOwnLicensesMixin, RoleRequiredMixin, DetailView):

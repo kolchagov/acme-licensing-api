@@ -1,9 +1,11 @@
 from django.conf import settings
 from django.urls import reverse_lazy
+from django.utils.dateparse import parse_date
 from django.views.generic import DetailView, ListView
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 
 from accounts.mixins import RoleRequiredMixin
+from products.models import Product
 from trials.forms import TrialForm
 from trials.models import Trial
 
@@ -14,6 +16,25 @@ class TrialListView(RoleRequiredMixin, ListView):
     model = Trial
     roles = ALL_ROLES
     paginate_by = settings.PAGE_SIZE
+    ordering = ["-pk"]
+
+    def get_queryset(self):
+        queryset = super().get_queryset().select_related("app")
+        sn = self.request.GET.get("device_sn", "")
+        app = self.request.GET.get("app", "")
+        installed = parse_date(self.request.GET.get("installed", ""))
+        if sn:
+            queryset = queryset.filter(device_sn__icontains=sn)
+        if app.isdigit():
+            queryset = queryset.filter(app_id=app)
+        if installed:
+            queryset = queryset.filter(date_installed=installed)
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["apps"] = Product.objects.order_by("name", "code")
+        return context
 
 
 class TrialDetailView(RoleRequiredMixin, DetailView):

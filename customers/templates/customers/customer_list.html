@@ -7,6 +7,19 @@
             <a class="btn btn-primary" href="{% url 'customer-create' %}">Add customer</a>
         </div>
         <div class="card">
+            <div class="card-header">
+                <form method="get" class="row row-cols-lg-auto g-2 align-items-center">
+                    <div class="col-12">
+                        <input type="text" name="q" value="{{ request.GET.q }}"
+                               class="form-control form-control-sm"
+                               placeholder="Name, contact, phone or email" aria-label="Search customers">
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-sm btn-primary">Filter</button>
+                        <a class="btn btn-sm btn-outline-secondary" href="{% url 'customers-list' %}">Clear</a>
+                    </div>
+                </form>
+            </div>
             {% if object_list %}
                 <div class="card-body p-0 table-responsive">
                     <table class="table table-striped align-middle mb-0">

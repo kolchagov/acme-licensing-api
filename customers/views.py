@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.db.models import Q
 from django.urls import reverse_lazy
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
@@ -20,6 +21,18 @@ class DistributorOwnCustomersMixin:
 class CustomerListView(DistributorOwnCustomersMixin, RoleRequiredMixin, ListView):
     model = Customer
     paginate_by = settings.PAGE_SIZE
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        q = self.request.GET.get("q", "").strip()
+        if q:
+            queryset = queryset.filter(
+                Q(name__icontains=q)
+                | Q(contact_person__icontains=q)
+                | Q(phone__icontains=q)
+                | Q(email__icontains=q)
+            )
+        return queryset
 
 
 class CustomerDetailView(DistributorOwnCustomersMixin, RoleRequiredMixin, DetailView):
