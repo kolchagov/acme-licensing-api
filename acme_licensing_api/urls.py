@@ -30,4 +30,5 @@ urlpatterns = [
     path('trials/', include('trials.urls')),
     path('licenses/', include('licenses.urls')),
     path('server-fault-test/', server_fault_view),
+    path('api/', include('restapi.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)  # TODO: check if this is OK for deployment

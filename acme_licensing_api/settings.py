@@ -59,6 +59,7 @@ EXTRA_APPS = [
     'exceptionlog',
     'trials',
     'licenses',
+    'restapi',
 ]
 
 INSTALLED_APPS = [
@@ -68,6 +69,7 @@ INSTALLED_APPS = [
                      'django.contrib.sessions',
                      'django.contrib.messages',
                      'django.contrib.staticfiles',
+                     'rest_framework',
                  ] + EXTRA_APPS
 
 MIDDLEWARE = [
