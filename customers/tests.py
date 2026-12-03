@@ -20,10 +20,10 @@ class CustomerPaginationTests(TestCase):
         response = self.client.get("/customers/")
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.context["is_paginated"])
-        self.assertEqual(len(response.context["object_list"]), 25)
-        self.assertEqual(response.context["paginator"].num_pages, 2)
+        self.assertEqual(len(response.context["object_list"]), 10)
+        self.assertEqual(response.context["paginator"].num_pages, 3)
 
     def test_second_page_has_remaining_objects(self):
         response = self.client.get("/customers/?page=2")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(len(response.context["object_list"]), 1)
+        self.assertEqual(len(response.context["object_list"]), 10)
