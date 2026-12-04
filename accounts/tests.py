@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.contrib.auth.models import Group
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
@@ -52,3 +53,36 @@ class LoginFlowTests(TestCase):
             "/accounts/login/", {"username": "acme", "password": "x"}
         )
         self.assertRedirects(response, reverse(settings.LOGIN_REDIRECT_URL))
+
+
+class RoleAccessTests(TestCase):
+    @classmethod
+    def setUp(cls):
+        cls.staff = baker.make(User, username="staff")
+        cls.manager = baker.make(User, username="manager")
+        cls.manager.groups.add(Group.objects.get(name=settings.MANAGER_GROUP))
+        cls.distributor = baker.make(User, username="distributor")
+        cls.distributor.groups.add(
+            Group.objects.get(name=settings.DISTRIBUTOR_GROUP)
+        )
+
+    def test_product_create_is_manager_only(self):
+        self.client.force_login(self.staff)
+        self.assertEqual(self.client.get("/products/create/").status_code, 403)
+
+        self.client.force_login(self.manager)
+        self.assertEqual(self.client.get("/products/create/").status_code, 200)
+
+    def test_exceptionlog_create_is_manager_only(self):
+        self.client.force_login(self.staff)
+        self.assertEqual(self.client.get("/exceptionlog/create/").status_code, 403)
+
+        self.client.force_login(self.manager)
+        self.assertEqual(self.client.get("/exceptionlog/create/").status_code, 200)
+
+    def test_trials_are_hidden_from_distributors(self):
+        self.client.force_login(self.distributor)
+        self.assertEqual(self.client.get("/trials/").status_code, 403)
+
+        self.client.force_login(self.staff)
+        self.assertEqual(self.client.get("/trials/").status_code, 200)

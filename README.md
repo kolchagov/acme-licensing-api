@@ -21,19 +21,19 @@ python manage.py runserver
 
 Environment variables live in `.env` (gitignored; see `.env.example`):
 
-| Variable        | Default                      | Purpose                     |
-|-----------------|------------------------------|-----------------------------|
-| `SECRET_KEY`    | `change-me`                  | Required when `DEBUG=False` |
-| `DEBUG`         | `True`                       | Set `False` in production   |
-| `ALLOWED_HOSTS` | `127.0.0.1`                  | Comma-separated hostnames   |
-| `CSRF_TRUSTED_ORIGINS` | empty                | Full origins for POSTs when `DEBUG=False` |
-| `MEDIA_ROOT`    | `media`                      | Uploaded files directory    |
-| `DB_ENGINE`     | `django.db.backends.sqlite3` | Database backend            |
-| `DB_NAME`       | `db.sqlite3`                 | Database name or path       |
-| `DB_USER`       | empty                        | Database user               |
-| `DB_PASSWORD`   | empty                        | Database password           |
-| `DB_HOST`       | empty                        | Database host               |
-| `DB_PORT`       | empty                        | Database port               |
+| Variable               | Default                      | Purpose                                   |
+|------------------------|------------------------------|-------------------------------------------|
+| `SECRET_KEY`           | `change-me`                  | Required when `DEBUG=False`               |
+| `DEBUG`                | `True`                       | Set `False` in production                 |
+| `ALLOWED_HOSTS`        | `127.0.0.1`                  | Comma-separated hostnames                 |
+| `CSRF_TRUSTED_ORIGINS` | empty                        | Full origins for POSTs when `DEBUG=False` |
+| `MEDIA_ROOT`           | `media`                      | Uploaded files directory                  |
+| `DB_ENGINE`            | `django.db.backends.sqlite3` | Database backend                          |
+| `DB_NAME`              | `db.sqlite3`                 | Database name or path                     |
+| `DB_USER`              | empty                        | Database user                             |
+| `DB_PASSWORD`          | empty                        | Database password                         |
+| `DB_HOST`              | empty                        | Database host                             |
+| `DB_PORT`              | empty                        | Database port                             |
 
 The app still runs without a `.env`, using the development defaults.
 
@@ -221,31 +221,102 @@ docker image rebuild.
 Preloaded user accounts with their type:
 AWS (deployed) database, 12 accounts all with same password: `Acme!2026`:
 
-| username | type |
-|---|---|
-| admin | admin |
-| g.petrov | manager |
-| delta_cloud | distributor |
-| nova_soft | distributor |
-| orbit_labs | distributor |
-| quantum_web | distributor |
+| username       | type        |
+|----------------|-------------|
+| admin          | admin       |
+| g.petrov       | manager     |
+| delta_cloud    | distributor |
+| nova_soft      | distributor |
+| orbit_labs     | distributor |
+| quantum_web    | distributor |
 | vertex_systems | distributor |
-| e.dimitrova | staff |
-| m.ivanova | staff |
-| s.kolev | staff |
-| v.stoyanova | staff |
+| e.dimitrova    | staff       |
+| m.ivanova      | staff       |
+| s.kolev        | staff       |
+| v.stoyanova    | staff       |
 
 ## Apply project changes in AWS
+
 To apply further commits use the following procedure:
+
 - Pull latest origin version:
+
 ```shell
 ssh -i ~/.ssh/aws-ubuntu-softuni.pem ubuntu@13.63.135.211
 cd ~/acme-licensing-api
 git pull --ff-only
 ```
+
 - Rebuild image and watch migrate output:
+
 ```shell
 docker compose up -d --build
 docker compose logs -f web
 ```
+
 Open [http://13.63.135.211/](http://13.63.135.211/) and check
+
+## REST API
+
+The main endpoint is `/API`, in case fo development server: `http://127.0.0.1:8000/api/`. 
+The public endpoints are throttled to 60 requests per minute (per instance) to avoid DoS attacks.
+Here is a short description of available methods and resources:
+
+### Products — `/api/products/`
+
+| Method | Auth          | What it does                                                                               |
+|--------|---------------|--------------------------------------------------------------------------------------------|
+| `GET`  | public        | List all products. Filters: `?code=` (exact, case-insensitive), `?name=` (contains).       |
+| `POST` | manager/staff | Create a product, or update it if the `code` already exists. 201 on create, 200 on update. |
+
+### Customers — `/api/customers/`
+
+| Method                           | Auth     | What it does                                                                                                       |
+|----------------------------------|----------|--------------------------------------------------------------------------------------------------------------------|
+| `GET`                            | required | List customers. A `distributor` sees only their own. Filters: `?uic=` (exact), `?name=` (exact).                   |
+| `POST`                           | required | Create, or update by matching `uic` (falls back to exact `name`). If distributor creates it, it is set as `owner`. |
+| `PUT /api/customers/?id=<pk>`    | required | Full update of one customer.                                                                                       |
+| `PATCH /api/customers/?id=<pk>`  | required | Partial update of one customer.                                                                                    |
+| `DELETE /api/customers/?id=<pk>` | required | Delete a customer; checks for assigned licenses and returns **409** if there are.                                  |
+
+### Trials — `/api/trial-check/<sn>`
+
+| Method | Auth   | What it does                                                                                                        |
+|--------|--------|---------------------------------------------------------------------------------------------------------------------|
+| `GET`  | public | Find trials by device serial `sn`; optional `?code=<product>` narrows by product code. 404 if none.                 |
+| `POST` | public | Client reports a trial install. `device_sn` is forced to the path value; uses `get_or_create` on (serial, product). |
+
+### Trials (admin edit) — `/api/trial-detail/<pk>/`
+
+| Method   | Auth          | What it does               |
+|----------|---------------|----------------------------|
+| `PUT`    | manager/staff | Full update of a trial.    |
+| `PATCH`  | manager/staff | Partial update of a trial. |
+| `DELETE` | manager/staff | Delete a trial.            |
+
+### Licenses — `/api/licenses/`
+
+| Method                          | Auth          | What it does                                                                            |
+|---------------------------------|---------------|-----------------------------------------------------------------------------------------|
+| `GET`                           | logged in     | List licenses; a `distributor` sees only licenses of their own customers.               |
+| `POST`                          | logged in     | Create a license. Distributor may only attach it to their own customer (403 otherwise). |
+| `DELETE /api/licenses/?id=<pk>` | manager/staff | Delete a license.                                                                       |
+
+### License validation — `/api/licenses/validate/`
+
+This path is utilized by client product to verify trial status and is public
+
+| Method | Auth   | What it does                                                                                                                                                             |
+|--------|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `GET`  | public | Client checks its own license: `?sn=<serial>&product=<code>`. 400 if params missing; 404 `{valid:false}` if no trial/license or expired; else `{valid:true, license:…}`. |
+
+### Exception events — `/api/events/`
+
+There is no GET method for exception log, as it is handled only by staff. POST is public, so client product can add
+records
+
+| Method | Auth   | What it does                                                                                          |
+|--------|--------|-------------------------------------------------------------------------------------------------------|
+| `POST` | public | Client submits an error/exception log. `ip` is taken from `REMOTE_ADDR`. No `GET`/`DELETE` by design. |
+
+
