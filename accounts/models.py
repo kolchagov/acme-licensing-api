@@ -6,6 +6,11 @@ from django.db import models
 from django.utils.functional import cached_property
 
 class User(AbstractUser):
+    email = models.EmailField(
+        verbose_name="Email address",
+        help_text="Email address of the user (required).",
+    )
+
     is_company = models.BooleanField(
         default=False,
         verbose_name="Company account",

@@ -1,8 +1,17 @@
-from django.test import SimpleTestCase
+from datetime import timedelta
 
+from django.core import mail
+from django.test import SimpleTestCase, TestCase, override_settings
+from django.utils import timezone
+
+from acme_licensing_api.tasks import global_expiration_check
 from acme_licensing_api.utils import luhn_checksum, is_luhn_valid, parse_trial_code
 from acme_licensing_api.validators import app_version_validator
+from customers.models import Customer
 from django.core.exceptions import ValidationError
+from licenses.models import License
+from products.models import Product
+from trials.models import Trial
 
 
 class LuhnTests(SimpleTestCase):
@@ -37,3 +46,37 @@ class AppVersionValidatorTests(SimpleTestCase):
         for version in ("abc", ""):
             with self.assertRaises(ValidationError):
                 validator(version)
+
+
+@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+class GlobalExpirationCheckTests(TestCase):
+    def test_reports_only_licenses_expiring_within_two_weeks(self):
+        today = timezone.localdate()
+        product = Product.objects.create(code="T01", name="Test Product")
+        customer = Customer.objects.create(
+            name="Test Customer", contact_person="John Doe",
+            uic="123456789", phone="123456789", email="customer@example.com",
+        )
+        in_window = License.objects.create(
+            trial=Trial.objects.create(device_sn="SN-1", app=product),
+            customer=customer, version="1.0.0",
+            expiry_date=today + timedelta(days=3),
+        )
+        expired = License.objects.create(
+            trial=Trial.objects.create(device_sn="SN-2", app=product),
+            customer=customer, version="1.0.0",
+            expiry_date=today - timedelta(days=1),
+        )
+        too_far = License.objects.create(
+            trial=Trial.objects.create(device_sn="SN-3", app=product),
+            customer=customer, version="1.0.0",
+            expiry_date=today + timedelta(days=30),
+        )
+
+        global_expiration_check()
+
+        self.assertEqual(len(mail.outbox), 1)
+        body = mail.outbox[0].body
+        self.assertIn(f"ID:{in_window.id} expires {in_window.expiry_date}", body)
+        self.assertNotIn(f"ID:{expired.id}", body)
+        self.assertNotIn(f"ID:{too_far.id}", body)

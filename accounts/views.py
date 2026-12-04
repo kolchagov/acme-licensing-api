@@ -3,15 +3,24 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.http import Http404
 from django.http.request import HttpRequest
-from django.http.response import HttpResponseNotFound, HttpResponse
+from django.http.response import HttpResponse
 from django.shortcuts import render, redirect
 from django.urls import reverse_lazy, reverse
 from django.views.generic import CreateView, ListView, UpdateView, DeleteView
 
-from accounts.forms import RegisterForm, ProfileEditForm, PasswordChangeForm
+from .forms import RegisterForm, ProfileEditForm, PasswordChangeForm
+from .signals import account_updated
 
 UserModel = get_user_model()
+
+
+class NotifyAccountUpdatedMixin:
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        account_updated.send(sender=UserModel, user=self.object, reason="profile")
+        return response
 
 
 class RegisterView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
@@ -23,7 +32,7 @@ class RegisterView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
         return self.request.user.is_staff
 
 
-class AccountEditView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+class AccountEditView(NotifyAccountUpdatedMixin, LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     model = UserModel
     form_class = ProfileEditForm
     template_name = "accounts/profile.html"
@@ -34,7 +43,7 @@ class AccountEditView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
         return self.request.user.is_staff or self.request.user.pk == self.kwargs['pk']
 
 
-class AdminAccountEditView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+class AdminAccountEditView(NotifyAccountUpdatedMixin, LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     model = UserModel
     form_class = RegisterForm
     template_name = "accounts/profile.html"
@@ -68,14 +77,15 @@ class AccountListView(LoginRequiredMixin, UserPassesTestMixin, ListView):
 
 @login_required
 def password_change_view(request: HttpRequest, pk: int) -> HttpResponse:
-    # check credentials, return not found if no match
-    if pk != request.user.pk and not request.user.is_staff:
-        raise HttpResponseNotFound
+    # self-service only: the form checks the current user's old password
+    if pk != request.user.pk:
+        raise Http404
     if request.method == 'POST':
         pass_form = PasswordChangeForm(user=request.user, data=request.POST)
         if pass_form.is_valid():
             pass_form.save()
             messages.success(request, 'Your password was successfully updated!')
+            account_updated.send(sender=UserModel, user=request.user, reason="profile")
             return redirect(reverse('login'))
     else:
         pass_form = PasswordChangeForm(user=request.user)

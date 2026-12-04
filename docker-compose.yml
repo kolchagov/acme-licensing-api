@@ -6,6 +6,9 @@ services:
     env_file: .env
     environment:
       - DB_HOST=db
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+      - EMAIL_HOST=mailhog
     # retry migrate until postgres accepts connections
     command: >
       sh -c "until python manage.py migrate --noinput; do echo 'waiting for db'; sleep 2; done &&
@@ -16,6 +19,51 @@ services:
       - ./media:/app/media
     depends_on:
       - db
+      - redis
+
+  redis:
+    image: redis:7
+    container_name: acme_redis
+    restart: always
+
+  celery:
+    build: .
+    container_name: acme_celery
+    restart: always
+    env_file: .env
+    environment:
+      - DB_HOST=db
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+      - EMAIL_HOST=mailhog
+    command: celery -A acme_licensing_api worker -l info --concurrency=1 -n celery@localhost
+    depends_on:
+      - web
+      - redis
+      - mailhog
+
+  celery-beat:
+    build: .
+    container_name: acme_celery_beat
+    restart: always
+    env_file: .env
+    environment:
+      - DB_HOST=db
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+      - EMAIL_HOST=mailhog
+    command: celery -A acme_licensing_api beat -l info
+    depends_on:
+      - redis
+      - web
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: acme_mailhog
+    restart: always
+    ports:
+      - "8025:8025"
+      - "1025:1025"
 
   db:
     image: postgres:16

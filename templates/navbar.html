@@ -85,7 +85,8 @@
         (window.onload = () => {
             // handle active path item with JS
             const url = window.location.pathname;
-            const links = document.querySelectorAll('.nav-link:not(.dropdown-toggle), .dropdown-item');
+            // logout is a <button>, so only anchors have a usable href
+            const links = document.querySelectorAll('a.nav-link:not(.dropdown-toggle), a.dropdown-item');
             links.forEach(link => {
                 if (new URL(link.href).pathname === url) {
                     link.classList.add('active', 'border');

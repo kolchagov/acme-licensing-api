@@ -42,3 +42,5 @@ class AccountsConfig(AppConfig):
     # use post_migrate signal to create/update app groups (sent after python manage.py migrate)
     def ready(self):
         post_migrate.connect(create_permission_groups)
+        # account signals to process
+        from accounts import signals

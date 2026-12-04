@@ -258,18 +258,18 @@ Open [http://13.63.135.211/](http://13.63.135.211/) and check
 
 ## REST API
 
-The main endpoint is `/API`, in case fo development server: `http://127.0.0.1:8000/api/`. 
+The main endpoint is `/API`, in case fo development server: `http://127.0.0.1:8000/api/`.
 The public endpoints are throttled to 60 requests per minute (per instance) to avoid DoS attacks.
 Here is a short description of available methods and resources:
 
-### Products — `/api/products/`
+### Products - `/api/products/`
 
 | Method | Auth          | What it does                                                                               |
 |--------|---------------|--------------------------------------------------------------------------------------------|
 | `GET`  | public        | List all products. Filters: `?code=` (exact, case-insensitive), `?name=` (contains).       |
 | `POST` | manager/staff | Create a product, or update it if the `code` already exists. 201 on create, 200 on update. |
 
-### Customers — `/api/customers/`
+### Customers - `/api/customers/`
 
 | Method                           | Auth     | What it does                                                                                                       |
 |----------------------------------|----------|--------------------------------------------------------------------------------------------------------------------|
@@ -279,14 +279,14 @@ Here is a short description of available methods and resources:
 | `PATCH /api/customers/?id=<pk>`  | required | Partial update of one customer.                                                                                    |
 | `DELETE /api/customers/?id=<pk>` | required | Delete a customer; checks for assigned licenses and returns **409** if there are.                                  |
 
-### Trials — `/api/trial-check/<sn>`
+### Trials - `/api/trial-check/<sn>`
 
 | Method | Auth   | What it does                                                                                                        |
 |--------|--------|---------------------------------------------------------------------------------------------------------------------|
 | `GET`  | public | Find trials by device serial `sn`; optional `?code=<product>` narrows by product code. 404 if none.                 |
 | `POST` | public | Client reports a trial install. `device_sn` is forced to the path value; uses `get_or_create` on (serial, product). |
 
-### Trials (admin edit) — `/api/trial-detail/<pk>/`
+### Trials (admin edit) - `/api/trial-detail/<pk>/`
 
 | Method   | Auth          | What it does               |
 |----------|---------------|----------------------------|
@@ -294,7 +294,7 @@ Here is a short description of available methods and resources:
 | `PATCH`  | manager/staff | Partial update of a trial. |
 | `DELETE` | manager/staff | Delete a trial.            |
 
-### Licenses — `/api/licenses/`
+### Licenses - `/api/licenses/`
 
 | Method                          | Auth          | What it does                                                                            |
 |---------------------------------|---------------|-----------------------------------------------------------------------------------------|
@@ -302,7 +302,7 @@ Here is a short description of available methods and resources:
 | `POST`                          | logged in     | Create a license. Distributor may only attach it to their own customer (403 otherwise). |
 | `DELETE /api/licenses/?id=<pk>` | manager/staff | Delete a license.                                                                       |
 
-### License validation — `/api/licenses/validate/`
+### License validation - `/api/licenses/validate/`
 
 This path is utilized by client product to verify trial status and is public
 
@@ -310,7 +310,7 @@ This path is utilized by client product to verify trial status and is public
 |--------|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `GET`  | public | Client checks its own license: `?sn=<serial>&product=<code>`. 400 if params missing; 404 `{valid:false}` if no trial/license or expired; else `{valid:true, license:…}`. |
 
-### Exception events — `/api/events/`
+### Exception events - `/api/events/`
 
 There is no GET method for exception log, as it is handled only by staff. POST is public, so client product can add
 records
@@ -319,4 +319,12 @@ records
 |--------|--------|-------------------------------------------------------------------------------------------------------|
 | `POST` | public | Client submits an error/exception log. `ip` is taken from `REMOTE_ADDR`. No `GET`/`DELETE` by design. |
 
+## Async operations
 
+The project uses celery to send email asynchronously on user creation and profile update, using signals.
+Added scheduled task to check daily at 11:00 for expiring licenses and send the pending list to default email address.
+
+## Email notifications
+
+Project uses mailhog to handle mails. Mailhog is included as a service in docker-compose and it can be accessed live at
+port 8025. For AWS deployed instance:  http://13.63.135.211:8025/

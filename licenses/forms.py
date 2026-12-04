@@ -17,13 +17,15 @@ class LicenseForm(BootstrapForm, forms.ModelForm):
     )
 
     def __init__(self, *args, user=None, **kwargs):
+        # set before super(): BootstrapForm reads self.errors in __init__, which
+        # runs clean_trial_code() and would otherwise be reset to None here
+        self._trial = None # see clean_trial_code()
         super().__init__(*args, **kwargs)
         if user is not None and user.role == "distributor":
             # distributors may only create licenses for their own customers
             self.fields["customer"].queryset = Customer.objects.filter(owner=user)
         if self.instance.pk:
             self.initial["trial_code"] = self.instance.trial.trial_code
-        self._trial = None # see clean_trial_code()
 
     def clean_trial_code(self):
         # extract trial code from form data and read real trial record
