@@ -11,7 +11,7 @@ UserModel = get_user_model()
 
 class CustomerPaginationTests(TestCase):
     @classmethod
-    def setUpTest(cls):
+    def setUpTestData(cls):
         cls.user = baker.make(UserModel, username="staff", is_staff=True)
         baker.make(Customer, _quantity=26)
 
@@ -33,7 +33,7 @@ class CustomerPaginationTests(TestCase):
 
 class DistributorOwnershipTests(TestCase):
     @classmethod
-    def setUpTest(cls):
+    def setUpTestData(cls):
         cls.distributor = baker.make(UserModel, username="distributor")
         cls.distributor.groups.add(
             Group.objects.get(name=settings.DISTRIBUTOR_GROUP)
