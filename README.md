@@ -267,7 +267,7 @@ Here is a short description of available methods and resources:
 | Method | Auth          | What it does                                                                               |
 |--------|---------------|--------------------------------------------------------------------------------------------|
 | `GET`  | public        | List all products. Filters: `?code=` (exact, case-insensitive), `?name=` (contains).       |
-| `POST` | manager/staff | Create a product, or update it if the `code` already exists. 201 on create, 200 on update. |
+| `POST` | manager       | Create a product, or update it if the `code` already exists. 201 on create, 200 on update. |
 
 ### Customers - `/api/customers/`
 
@@ -328,3 +328,9 @@ Added scheduled task to check daily at 11:00 for expiring licenses and send the 
 
 Project uses mailhog to handle mails. Mailhog is included as a service in docker-compose and it can be accessed live at
 port 8025. For AWS deployed instance:  http://13.63.135.211:8025/
+
+## Running tests
+Run all tests using 
+```shell
+python manage.py test
+```

@@ -18,8 +18,12 @@ from .serializers import (
 )
 
 
-def is_distributor(req):
+def is_staff_or_manager(req):
     return getattr(req.user, "role", None) in ("manager", "staff")
+
+
+def is_manager(req):
+    return getattr(req.user, "role", None) == "manager"
 
 
 class ListProductView(APIView):
@@ -39,7 +43,7 @@ class ListProductView(APIView):
         return Response({"products": ProductSerializer(products, many=True).data})
 
     def post(self, req):
-        if not is_distributor(req):
+        if not is_manager(req):
             return Response({"detail": "Forbidden."}, status=status.HTTP_403_FORBIDDEN)
         product = Product.objects.filter(code__iexact=req.data.get("code", "")).first()
         serializer = ProductSerializer(product, data=req.data)
@@ -140,7 +144,7 @@ class TrialDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
     def update_trial_details(self, req, pk, is_patch = False):
-        if not is_distributor(req):
+        if not is_staff_or_manager(req):
             return Response({"detail": "Forbidden."}, status=status.HTTP_403_FORBIDDEN)
         trial = get_object_or_404(Trial, pk=pk)
         serializer = TrialSerializer(trial, data=req.data, partial=is_patch)
@@ -155,7 +159,7 @@ class TrialDetailView(APIView):
         return  self.update_trial_details(req, pk, True)
 
     def delete(self, req, pk):
-        if not is_distributor(req):
+        if not is_staff_or_manager(req):
             return Response({"detail": "Forbidden."}, status=status.HTTP_403_FORBIDDEN)
         get_object_or_404(Trial, pk=pk).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -183,7 +187,7 @@ class ListLicenseView(APIView):
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     def delete(self, req):
-        if not is_distributor(req):
+        if not is_staff_or_manager(req):
             return Response({"detail": "Forbidden."}, status=status.HTTP_403_FORBIDDEN)
         get_object_or_404(License, pk=req.query_params.get("id")).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)

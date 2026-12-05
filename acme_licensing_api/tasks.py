@@ -23,13 +23,15 @@ def send_account_email(user_id: int, is_created: bool) -> None:
     user = UserModel.objects.get(pk=user_id)
 
     if is_created:
-        if user.is_staff:
-            welcome_message = "Welcome to our Team!"
-        elif user.is_company:
+        if user.is_staff or user.is_superuser:
+            welcome_message = "Welcome to our Team, admin!"
+        elif user.role == "manager":
+            welcome_message = "Welcome to our Team, manager!"
+        elif user.role == "distributor":
             welcome_message = ("We're glad to welcome you as a distributor to our company! "
                                "We hope we'll do great business together.")
-        else:  ## manager or admin
-            welcome_message = "Welcome to our Team, manager!"
+        else:
+            welcome_message = "Welcome to our Team!"
 
         send_mail(
             subject="Your account has been created by administrator",
