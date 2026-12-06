@@ -63,6 +63,13 @@ class LicenseCreateView(RoleRequiredMixin, CreateView):
         kwargs["user"] = self.request.user
         return kwargs
 
+    def get_initial(self):
+        # shortcut for trial code, used by staff members
+        initial = super().get_initial()
+        trial_code = self.request.GET.get("trial_code", "").strip()
+        if trial_code:
+            initial["trial_code"] = trial_code
+        return initial
 
 class LicenseUpdateView(RoleRequiredMixin, UpdateView):
     model = License

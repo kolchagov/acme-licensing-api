@@ -20,7 +20,8 @@
                         <select name="app" class="form-select form-select-sm" aria-label="App">
                             <option value="">All apps</option>
                             {% for app in apps %}
-                                <option value="{{ app.pk }}"{% if app.pk|stringformat:"s" == request.GET.app %} selected{% endif %}>{{ app }}</option>
+                                <option value="{{ app.pk }}"{% if app.pk|stringformat:"s" == request.GET.app %}
+                                        selected{% endif %}>{{ app }}</option>
                             {% endfor %}
                         </select>
                     </div>
@@ -44,7 +45,7 @@
                             <th>Device SN</th>
                             <th>App</th>
                             <th>Installed</th>
-                            <th></th>
+                            <th style="width: 15em"></th>
                         </tr>
                         </thead>
                         <tbody>
@@ -54,10 +55,14 @@
                                 <td><a href="{% url 'trial-detail' trial.pk %}">{{ trial.device_sn }}</a></td>
                                 <td>{{ trial.app }}</td>
                                 <td>{{ trial.date_installed|date:"Y-m-d" }}</td>
-                                <td class="text-nowrap">
+                                <td class="text-nowrap text-end">
                                     {% if user.role != 'distributor' %}
-                                        <a class="btn btn-sm btn-outline-secondary" href="{% url 'trial-edit' trial.pk %}">Edit</a>
-                                        <a class="btn btn-sm btn-outline-danger" href="{% url 'trial-delete' trial.pk %}">Delete</a>
+                                        <a class="btn btn-sm btn-outline-primary"
+                                           href="{% url 'license-create' %}?trial_code={{ trial.trial_code }}">License...</a>
+                                        <a class="btn btn-sm btn-outline-secondary"
+                                           href="{% url 'trial-edit' trial.pk %}">Edit</a>
+                                        <a class="btn btn-sm btn-outline-danger"
+                                           href="{% url 'trial-delete' trial.pk %}">Delete</a>
                                     {% endif %}
                                 </td>
                             </tr>
