@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.db.models import Q
 from django.http import Http404
 from django.http.request import HttpRequest
 from django.http.response import HttpResponse
@@ -73,6 +74,19 @@ class AccountListView(LoginRequiredMixin, UserPassesTestMixin, ListView):
     def test_func(self):
         # admin-only access
         return self.request.user.is_staff
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        query_param = self.request.GET.get("q", "").strip()
+        if query_param:
+            queryset = queryset.filter(
+                Q(username__icontains=query_param)
+                | Q(first_name__icontains=query_param)
+                | Q(last_name__icontains=query_param)
+                | Q(email__icontains=query_param)
+                | Q(company_name__icontains=query_param)
+            )
+        return queryset
 
 
 @login_required

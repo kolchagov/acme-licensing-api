@@ -7,6 +7,19 @@
             <a class="btn btn-primary" href="{% url 'register' %}">Add account</a>
         </div>
         <div class="card">
+            <div class="card-header">
+                <form method="get" class="row row-cols-lg-auto g-2 align-items-center">
+                    <div class="col-12">
+                        <input type="text" name="q" value="{{ request.GET.q }}"
+                               class="form-control form-control-sm"
+                               placeholder="Username, name, company or email" aria-label="Search accounts">
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-sm btn-primary">Filter</button>
+                        <a class="btn btn-sm btn-outline-secondary" href="{% url 'account-list' %}">Clear</a>
+                    </div>
+                </form>
+            </div>
             {% if object_list %}
                 <div class="card-body p-0 table-responsive">
                     <table class="table table-striped align-middle mb-0">
@@ -32,7 +45,8 @@
                                     {% if account.is_company %}
                                         {% if account.logo %}
                                             <img src="{{ account.logo.url }}" alt="{{ account.company_name }} logo"
-                                                 class="me-2 rounded" style="height: 24px; width: 24px; object-fit: contain;">
+                                                 class="me-2 rounded"
+                                                 style="height: 24px; width: 24px; object-fit: contain;">
                                         {% endif %}
                                         <span class="fw-bold">
                                             {{ account.company_name }}
