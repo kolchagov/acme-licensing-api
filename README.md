@@ -104,12 +104,12 @@ Here is a table, showing all rights in
 | trials     | full CRUD                      | full CRUD     | RO (list/detail)                      | -                |
 | products   | RO (list/detail)               | full CRUD     | RO (list/detail)                      | -                |
 | exceptions | RO list/detail only, no delete | full CRUD     | deny                                  | -                |
-| accounts   | (AccountListView)              | deny          | deny                                  | is_staff only    |
+| accounts   | (AccountListView)              | deny          | deny                                  | admin only       |
 
 ## User management
 
-The work principle of this project disallows user self-registration. The only user that can create ot delete users is
-one with is_staff set (admin). There is a special menu Accounts, used for user management. User model is registered in
+The work principle of this project disallows user self-registration. Only admins have rights to create ot delete
+users. There is a special menu Accounts, used for user management. User model is registered in
 Django admin, allowing user management from there.
 
 ## Error pages
@@ -264,10 +264,10 @@ Here is a short description of available methods and resources:
 
 ### Products - `/api/products/`
 
-| Method | Auth          | What it does                                                                               |
-|--------|---------------|--------------------------------------------------------------------------------------------|
-| `GET`  | public        | List all products. Filters: `?code=` (exact, case-insensitive), `?name=` (contains).       |
-| `POST` | manager       | Create a product, or update it if the `code` already exists. 201 on create, 200 on update. |
+| Method | Auth    | What it does                                                                               |
+|--------|---------|--------------------------------------------------------------------------------------------|
+| `GET`  | public  | List all products. Filters: `?code=` (exact, case-insensitive), `?name=` (contains).       |
+| `POST` | manager | Create a product, or update it if the `code` already exists. 201 on create, 200 on update. |
 
 ### Customers - `/api/customers/`
 
@@ -330,7 +330,9 @@ Project uses mailhog to handle mails. Mailhog is included as a service in docker
 port 8025. For AWS deployed instance:  http://13.63.135.211:8025/
 
 ## Running tests
-Run all tests using 
+
+Run all tests using
+
 ```shell
 python manage.py test
 ```
