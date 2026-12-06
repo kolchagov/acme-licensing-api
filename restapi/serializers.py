@@ -42,6 +42,18 @@ class LicenseSerializer(serializers.ModelSerializer):
             )
         return value
 
+    def validate(self, attrs):
+        trial = attrs.get("trial", getattr(self.instance, "trial", None))
+        if trial is not None:
+            duplicate = License.objects.filter(trial=trial)
+            if self.instance is not None:
+                duplicate = duplicate.exclude(pk=self.instance.pk)
+            if duplicate.exists():
+                raise serializers.ValidationError(
+                    {"trial": "A license already exists for this trial."}
+                )
+        return attrs
+
 
 class ExceptionLogSerializer(serializers.ModelSerializer):
     class Meta:

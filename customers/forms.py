@@ -12,9 +12,9 @@ class CustomerForm(BootstrapForm, forms.ModelForm):
         vat = (cleaned.get("vat") or "").strip().upper()
         cleaned["uic"] = uic
         cleaned["vat"] = vat
-        # a Bulgarian VAT number embeds the 9-digit UIC
-        if vat.startswith("BG") and len(uic) == 9 and 11< len(vat) > 15:
-            self.add_error("vat", "VAT number must match the UIC for Bulgarian customers.")
+        # Bulgarian VAT numbers are 11-15 chars (two letters + 9-13 digits)
+        if vat.startswith("BG") and len(uic) == 9 and not 11 <= len(vat) <= 15:
+            self.add_error("vat", "VAT number must be between 11 and 15 characters.")
         return cleaned
 
     class Meta:

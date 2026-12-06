@@ -4,6 +4,7 @@ from django.contrib.auth.models import Group
 from django.test import TestCase
 from model_bakery import baker
 
+from customers.forms import CustomerForm
 from customers.models import Customer
 
 UserModel = get_user_model()
@@ -63,3 +64,31 @@ class DistributorOwnershipTests(TestCase):
         self.assertEqual(response.status_code, 200)
         names = [customer.name for customer in response.context["object_list"]]
         self.assertEqual(names, ["Own Customer"])
+
+
+class CustomerVatLengthTests(TestCase):
+    def form(self, vat):
+        return CustomerForm(data={
+            "name": "Vat Test Ltd.",
+            "contact_person": "Ivan Petrov",
+            "uic": "123456789",
+            "vat": vat,
+            "phone": "+359 2 9876543",
+            "email": "office@example.com",
+        })
+
+    def test_correct_vat__accepted(self):
+        for vat in ("BG123456789", "BG1234567890123"):
+            with self.subTest(vat=vat):
+                form = self.form(vat)
+                self.assertTrue(form.is_valid(), form.errors)
+
+    def test_vat_shorter_than_11__is_rejected(self):
+        form = self.form("BG12345678")
+        self.assertFalse(form.is_valid())
+        self.assertIn("vat", form.errors)
+
+    def test_vat_longer_than_15__is_rejected(self):
+        form = self.form("BG12345678901234")
+        self.assertFalse(form.is_valid())
+        self.assertIn("vat", form.errors)

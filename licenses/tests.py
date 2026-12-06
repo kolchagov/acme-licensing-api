@@ -26,6 +26,19 @@ class ExpiryDateTests(TestCase):
         license.clean()
 
 
+class LicenseModelDuplicateTests(TestCase):
+    def test_duplicate_trial__is_rejected(self):
+        product = baker.make(Product, code="A01", name="TestApp XXXXX")
+        trial = baker.make(Trial, device_sn="SN-001", app=product)
+        customer = baker.make(Customer)
+        baker.make(License, trial=trial, customer=customer, version="1.0.0")
+
+        duplicate = License(trial=trial, customer=customer, version="1.0.0")
+        with self.assertRaises(ValidationError) as ctx:
+            duplicate.clean()
+        self.assertIn("trial", ctx.exception.message_dict)
+
+
 class LicenseFormDuplicateTests(TestCase):
     def test_duplicate_trial_code_is_rejected(self):
         product = baker.make(Product, code="A01", name="TestApp XXXXX")

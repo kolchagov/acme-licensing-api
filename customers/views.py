@@ -1,5 +1,7 @@
 from django.conf import settings
+from django.contrib import messages
 from django.db.models import Q
+from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
@@ -65,3 +67,9 @@ class CustomerDeleteView(RoleRequiredMixin, DeleteView):
     model = Customer
     success_url = reverse_lazy("customers-list")
     distributor_owner_only = True
+
+    def form_valid(self, form):
+        if self.object.licenses.exists():
+            messages.error(self.request, "Customer has licenses and cannot be deleted.")
+            return redirect("customer-detail", pk=self.object.pk)
+        return super().form_valid(form)

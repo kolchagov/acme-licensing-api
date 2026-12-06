@@ -47,6 +47,11 @@ class License(models.Model):
 
     def clean(self):
         super().clean()
+        # one license per trial
+        if self.trial_id and License.objects.filter(trial_id=self.trial_id).exclude(pk=self.pk).exists():
+            raise ValidationError({
+                'trial': 'A license already exists for this trial.',
+            })
         # license_date is auto_now_add, so on create fall back to today
         start = self.license_date or timezone.localdate()
         if self.expiry_date and self.expiry_date < start:

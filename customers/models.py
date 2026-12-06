@@ -44,14 +44,14 @@ class Customer(models.Model):
     )
 
     vat = models.CharField(
-        max_length=11,
+        max_length=15,
         verbose_name="VAT number",
         blank=True,
         default="",
         validators=[
             RegexValidator(
-                r'^[A-Z]{2}\d{9}$',
-                message='Enter a valid VAT number (two letters and 9 digits).',
+                r'^[A-Z]{2}\d{9,13}$',
+                message='Enter a valid VAT number (two letters and 9-13 digits).',
             )
         ],
         error_messages={

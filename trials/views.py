@@ -1,4 +1,6 @@
 from django.conf import settings
+from django.contrib import messages
+from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.utils.dateparse import parse_date
 from django.views.generic import DetailView, ListView
@@ -60,3 +62,9 @@ class TrialDeleteView(RoleRequiredMixin, DeleteView):
     model = Trial
     success_url = reverse_lazy("trial-list")
     roles = ("manager", "staff")
+
+    def form_valid(self, form):
+        if hasattr(self.object, "license"):
+            messages.error(self.request, "Trial has a license and cannot be deleted.")
+            return redirect("trial-detail", pk=self.object.pk)
+        return super().form_valid(form)

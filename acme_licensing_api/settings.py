@@ -96,7 +96,7 @@ REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_RATES': {
         'anon': '60/min',
     },
-    'NUM_PROXIES': 1,
+    'NUM_PROXIES': 3, # gunicorn instances
 }
 
 MIDDLEWARE = [
