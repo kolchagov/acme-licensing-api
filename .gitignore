@@ -43,7 +43,7 @@ media/
 seed.py
 
 # DB dumps for deployment
-deploy/*.sql.gz
+deploy/
 
 # Postgres data directory (bind-mounted in docker-compose)
 postgres/
