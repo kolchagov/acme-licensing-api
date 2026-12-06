@@ -10,6 +10,28 @@
             {% endif %}
         </div>
         <div class="card">
+            <div class="card-header">
+                <form method="get" class="row row-cols-lg-auto g-2 align-items-center">
+                    <div class="col-12">
+                        <select name="app_code" class="form-select form-select-sm" aria-label="App">
+                            <option value="">All apps</option>
+                            {% for app in object_list %}
+                                <option value="{{ app.pk }}"{% if app.pk|stringformat:"s" == request.GET.app_code %}
+                                        selected{% endif %}>{{ app }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <input type="text" name="app_name" value="{{ request.GET.app_name }}"
+                               class="form-control form-control-sm" placeholder="Product name"
+                               aria-label="Product name">
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-sm btn-primary">Filter</button>
+                        <a class="btn btn-sm btn-outline-secondary" href="{% url 'product-list' %}">Clear</a>
+                    </div>
+                </form>
+            </div>
             {% if object_list %}
                 <div class="card-body p-0 table-responsive">
                     <table class="table table-striped align-middle mb-0">
