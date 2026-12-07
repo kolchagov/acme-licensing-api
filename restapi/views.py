@@ -5,6 +5,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from accounts.mixins import has_perm
 from customers.models import Customer
 from licenses.models import License
 from products.models import Product
@@ -16,14 +17,6 @@ from .serializers import (
     ProductSerializer,
     TrialSerializer,
 )
-
-
-def is_staff_or_manager(req):
-    return getattr(req.user, "role", None) in ("manager", "staff")
-
-
-def is_manager(req):
-    return getattr(req.user, "role", None) == "manager"
 
 
 class ListProductView(APIView):
@@ -43,7 +36,7 @@ class ListProductView(APIView):
         return Response({"products": ProductSerializer(products, many=True).data})
 
     def post(self, req):
-        if not is_manager(req):
+        if not has_perm(req.user, "products.add_product"):
             return Response({"detail": "Forbidden."}, status=status.HTTP_403_FORBIDDEN)
         product = Product.objects.filter(code__iexact=req.data.get("code", "")).first()
         serializer = ProductSerializer(product, data=req.data)
@@ -66,7 +59,7 @@ class ListCustomerView(APIView):
 
     def get_queryset(self, req):
         customers = Customer.objects.all()
-        if req.user.role == "distributor":
+        if not has_perm(req.user, "customers.change_customer"):
             customers = customers.filter(owner=req.user)
         return customers
 
@@ -85,7 +78,7 @@ class ListCustomerView(APIView):
             customer = customers.filter(name__iexact=req.data["name"]).first()
         serializer = CustomerSerializer(customer, data=req.data)
         serializer.is_valid(raise_exception=True)
-        if req.user.role == "distributor":
+        if not has_perm(req.user, "customers.change_customer"):
             serializer.save(owner=req.user) # set owner
         else:
             serializer.save()
@@ -144,7 +137,7 @@ class TrialDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
     def update_trial_details(self, req, pk, is_patch = False):
-        if not is_staff_or_manager(req):
+        if not has_perm(req.user, "trials.change_trial"):
             return Response({"detail": "Forbidden."}, status=status.HTTP_403_FORBIDDEN)
         trial = get_object_or_404(Trial, pk=pk)
         serializer = TrialSerializer(trial, data=req.data, partial=is_patch)
@@ -159,7 +152,7 @@ class TrialDetailView(APIView):
         return  self.update_trial_details(req, pk, True)
 
     def delete(self, req, pk):
-        if not is_staff_or_manager(req):
+        if not has_perm(req.user, "trials.delete_trial"):
             return Response({"detail": "Forbidden."}, status=status.HTTP_403_FORBIDDEN)
         get_object_or_404(Trial, pk=pk).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -170,7 +163,7 @@ class ListLicenseView(APIView):
 
     def get_queryset(self, req):
         licenses = License.objects.select_related("customer", "trial__app")
-        if req.user.role == "distributor":
+        if not has_perm(req.user, "licenses.change_license"):
             licenses = licenses.filter(customer__owner=req.user)
         return licenses
 
@@ -181,13 +174,13 @@ class ListLicenseView(APIView):
         serializer = LicenseSerializer(data=req.data)
         serializer.is_valid(raise_exception=True)
         customer = serializer.validated_data["customer"]
-        if req.user.role == "distributor" and customer.owner_id != req.user.pk:
+        if not has_perm(req.user, "licenses.change_license") and customer.owner_id != req.user.pk:
             return Response({"detail": "Not your customer."}, status=status.HTTP_403_FORBIDDEN)
         serializer.save()
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     def delete(self, req):
-        if not is_staff_or_manager(req):
+        if not has_perm(req.user, "licenses.delete_license"):
             return Response({"detail": "Forbidden."}, status=status.HTTP_403_FORBIDDEN)
         get_object_or_404(License, pk=req.query_params.get("id")).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)

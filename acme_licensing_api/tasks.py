@@ -23,11 +23,11 @@ def send_account_email(user_id: int, is_created: bool) -> None:
     user = UserModel.objects.get(pk=user_id)
 
     if is_created:
-        if user.is_staff or user.is_superuser:
+        if user.is_superuser:
             welcome_message = "Welcome to our Team, admin!"
-        elif user.role == "manager":
+        elif user.has_perm("products.add_product"):
             welcome_message = "Welcome to our Team, manager!"
-        elif user.role == "distributor":
+        elif user.has_perm("licenses.add_license") and not user.has_perm("licenses.change_license"):
             welcome_message = ("We're glad to welcome you as a distributor to our company! "
                                "We hope we'll do great business together.")
         else:

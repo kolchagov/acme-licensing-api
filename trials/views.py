@@ -6,17 +6,15 @@ from django.utils.dateparse import parse_date
 from django.views.generic import DetailView, ListView
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 
-from accounts.mixins import RoleRequiredMixin
+from accounts.mixins import PermissionRequiredMixin
 from products.models import Product
 from trials.forms import TrialForm
 from trials.models import Trial
 
-ALL_ROLES = ("manager", "staff")
 
-
-class TrialListView(RoleRequiredMixin, ListView):
+class TrialListView(PermissionRequiredMixin, ListView):
     model = Trial
-    roles = ALL_ROLES
+    permission_required = "trials.view_trial"
     paginate_by = settings.PAGE_SIZE
     ordering = ["-pk"]
 
@@ -39,29 +37,29 @@ class TrialListView(RoleRequiredMixin, ListView):
         return context
 
 
-class TrialDetailView(RoleRequiredMixin, DetailView):
+class TrialDetailView(PermissionRequiredMixin, DetailView):
     model = Trial
-    roles = ALL_ROLES
+    permission_required = "trials.view_trial"
 
 
-class TrialCreateView(RoleRequiredMixin, CreateView):
-    model = Trial
-    form_class = TrialForm
-    success_url = reverse_lazy("trial-list")
-    roles = ("manager", "staff")
-
-
-class TrialUpdateView(RoleRequiredMixin, UpdateView):
+class TrialCreateView(PermissionRequiredMixin, CreateView):
     model = Trial
     form_class = TrialForm
     success_url = reverse_lazy("trial-list")
-    roles = ("manager", "staff")
+    permission_required = "trials.add_trial"
 
 
-class TrialDeleteView(RoleRequiredMixin, DeleteView):
+class TrialUpdateView(PermissionRequiredMixin, UpdateView):
+    model = Trial
+    form_class = TrialForm
+    success_url = reverse_lazy("trial-list")
+    permission_required = "trials.change_trial"
+
+
+class TrialDeleteView(PermissionRequiredMixin, DeleteView):
     model = Trial
     success_url = reverse_lazy("trial-list")
-    roles = ("manager", "staff")
+    permission_required = "trials.delete_trial"
 
     def form_valid(self, form):
         if hasattr(self.object, "license"):

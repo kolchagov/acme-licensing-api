@@ -3,17 +3,14 @@ from django.urls import reverse_lazy
 from django.views.generic import DetailView, ListView
 from django.views.generic.edit import UpdateView, CreateView, DeleteView
 
-from accounts.mixins import RoleRequiredMixin
+from accounts.mixins import PermissionRequiredMixin
 from products.forms import ProductForm
 from products.models import Product
 
-ALL_ROLES = ("manager", "staff", "distributor")
-MANAGER_ONLY = ("manager",)
 
-
-class ProductsListView(RoleRequiredMixin, ListView):
+class ProductsListView(PermissionRequiredMixin, ListView):
     model = Product
-    roles = ALL_ROLES
+    permission_required = "products.view_product"
 
     def get_queryset(self):
         app_name = self.request.GET.get("app_name", "")
@@ -29,26 +26,26 @@ class ProductsListView(RoleRequiredMixin, ListView):
         return queryset
 
 
-class ProductDetailView(RoleRequiredMixin, DetailView):
+class ProductDetailView(PermissionRequiredMixin, DetailView):
     model = Product
-    roles = ALL_ROLES
+    permission_required = "products.view_product"
 
 
-class ProductUpdateView(RoleRequiredMixin, UpdateView):
-    model = Product
-    form_class = ProductForm
-    success_url = reverse_lazy("product-list")
-    roles = MANAGER_ONLY
-
-
-class ProductCreateView(RoleRequiredMixin, CreateView):
+class ProductUpdateView(PermissionRequiredMixin, UpdateView):
     model = Product
     form_class = ProductForm
     success_url = reverse_lazy("product-list")
-    roles = MANAGER_ONLY
+    permission_required = "products.change_product"
 
 
-class ProductDeleteView(RoleRequiredMixin, DeleteView):
+class ProductCreateView(PermissionRequiredMixin, CreateView):
+    model = Product
+    form_class = ProductForm
+    success_url = reverse_lazy("product-list")
+    permission_required = "products.add_product"
+
+
+class ProductDeleteView(PermissionRequiredMixin, DeleteView):
     model = Product
     success_url = reverse_lazy("product-list")
-    roles = MANAGER_ONLY
+    permission_required = "products.delete_product"

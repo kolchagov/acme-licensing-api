@@ -4,7 +4,7 @@
     <main class="py-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h1 class="h3 mb-0">Trials</h1>
-            {% if user.role != 'distributor' %}
+            {% if perms.trials.add_trial %}
                 <a class="btn btn-primary" href="{% url 'trial-create' %}">Add trial</a>
             {% endif %}
         </div>
@@ -56,7 +56,7 @@
                                 <td>{{ trial.app }}</td>
                                 <td>{{ trial.date_installed|date:"Y-m-d" }}</td>
                                 <td class="text-nowrap text-end">
-                                    {% if user.role != 'distributor' %}
+                                    {% if perms.trials.change_trial %}
                                         <a class="btn btn-sm btn-outline-primary"
                                            href="{% url 'license-create' %}?trial_code={{ trial.trial_code }}">License...</a>
                                         <a class="btn btn-sm btn-outline-secondary"

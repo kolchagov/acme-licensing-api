@@ -5,7 +5,7 @@
     <main class="py-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h1 class="h3 mb-0">Products</h1>
-            {% if user.role == 'manager' %}
+            {% if perms.products.add_product %}
                 <a class="btn btn-primary" href="{% url 'product-create' %}">Add product</a>
             {% endif %}
         </div>
@@ -52,7 +52,7 @@
                                 <td><a href="{% url 'product-details' product.pk %}">{{ product.name }}</a></td>
                                 <td>{{ product.url|default:"-" }}</td>
                                 <td class="text-nowrap">
-                                    {% if user.role == 'manager' %}
+                                    {% if perms.products.change_product %}
                                         <a class="btn btn-sm btn-outline-secondary"
                                            href="{% url 'product-edit' product.pk %}">Edit</a>
                                         <a class="btn btn-sm btn-outline-danger"

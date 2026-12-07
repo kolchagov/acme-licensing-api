@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 
 from acme_licensing_api.forms import BootstrapForm
 from acme_licensing_api.utils import parse_trial_code
+from accounts.mixins import has_perm
 from customers.models import Customer
 from licenses.models import License
 from trials.models import Trial
@@ -21,8 +22,8 @@ class LicenseForm(BootstrapForm, forms.ModelForm):
         # runs clean_trial_code() and would otherwise be reset to None here
         self._trial = None # see clean_trial_code()
         super().__init__(*args, **kwargs)
-        if user is not None and user.role == "distributor":
-            # distributors may only create licenses for their own customers
+        if user is not None and not has_perm(user, "licenses.change_license"):
+            # users without global edit rights may only pick their own customers
             self.fields["customer"].queryset = Customer.objects.filter(owner=user)
         if self.instance.pk:
             self.initial["trial_code"] = self.instance.trial.trial_code

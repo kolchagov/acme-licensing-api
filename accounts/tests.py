@@ -25,23 +25,24 @@ class CompanyNameRuleTests(TestCase):
             User.objects.create_user(username="acme", is_company=True, password="x")
 
 
-class UserRoleTests(TestCase):
-    def test_role_resolves_all_tiers(self):
-        from django.contrib.auth.models import Group
+class UserPermissionTests(TestCase):
+    def test_groups_grant_distinct_permissions(self):
+        from accounts.mixins import has_perm
 
         plain = baker.make(User, username="plain")
-        self.assertEqual(plain.role, "staff")
+        self.assertTrue(has_perm(plain, "customers.change_customer"))
+        self.assertFalse(has_perm(plain, "products.add_product"))
 
-        manager = baker.make(User, username="manager")
-        manager.groups.add(Group.objects.get(name=settings.MANAGER_GROUP))
-        self.assertEqual(manager.role, "manager")
+        backoffice = baker.make(User, username="manager", is_staff=True)
+        backoffice.groups.add(Group.objects.get(name=settings.MANAGER_GROUP))
+        self.assertTrue(has_perm(backoffice, "products.add_product"))
+        self.assertTrue(has_perm(backoffice, "exceptionlog.delete_exceptionlog"))
 
-        distributor = baker.make(User, username="distributor")
-        distributor.groups.add(Group.objects.get(name=settings.DISTRIBUTOR_GROUP))
-        self.assertEqual(distributor.role, "distributor")
-
-        staff = baker.make(User, username="staff", is_staff=True)
-        self.assertEqual(staff.role, "manager")
+        partner = baker.make(User, username="distributor")
+        partner.groups.add(Group.objects.get(name=settings.DISTRIBUTOR_GROUP))
+        self.assertTrue(has_perm(partner, "customers.view_customer"))
+        self.assertFalse(has_perm(partner, "customers.change_customer"))
+        self.assertFalse(has_perm(partner, "trials.view_trial"))
 
 
 class LoginFlowTests(TestCase):

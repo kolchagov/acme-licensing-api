@@ -20,7 +20,7 @@
                     <li>
                         <a class="nav-link" href="{% url 'customers-list' %}">Customers</a>
                     </li>
-                    {% if user.role != 'distributor' %}
+                    {% if perms.trials.view_trial %}
                         <li>
                             <a class="nav-link" href="{% url 'trial-list' %}">Trial records</a>
                         </li>
@@ -32,7 +32,7 @@
                         <a class="nav-link" href="{% url 'product-list' %}">Products</a>
                     </li>
 
-                    {% if user.role != 'distributor' %}
+                    {% if perms.exceptionlog.view_exceptionlog %}
                         <li>
                             <a class="nav-link" href="{% url 'exceptionlog-list' %}">Exceptions</a>
                         </li>

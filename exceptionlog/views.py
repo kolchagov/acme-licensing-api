@@ -3,16 +3,16 @@ from django.urls import reverse_lazy
 from django.utils.dateparse import parse_date
 from django.views.generic import ListView, CreateView, DetailView, DeleteView
 
-from accounts.mixins import RoleRequiredMixin
+from accounts.mixins import PermissionRequiredMixin
 from exceptionlog.forms import ExceptionLogForm
 from exceptionlog.models import ExceptionLog
 from products.models import Product
 
 
-class ExceptionLogListView(RoleRequiredMixin, ListView):
+class ExceptionLogListView(PermissionRequiredMixin, ListView):
     model = ExceptionLog
     ordering = ["-timestamp"]
-    roles = ("manager", "staff")
+    permission_required = "exceptionlog.view_exceptionlog"
     paginate_by = settings.PAGE_SIZE
 
     def get_queryset(self):
@@ -40,19 +40,19 @@ class ExceptionLogListView(RoleRequiredMixin, ListView):
         return context
 
 
-class ExceptionLogCreateView(RoleRequiredMixin, CreateView):
+class ExceptionLogCreateView(PermissionRequiredMixin, CreateView):
     model = ExceptionLog
     form_class = ExceptionLogForm
     success_url = reverse_lazy("exceptionlog-list")
-    roles = ("manager",)
+    permission_required = "exceptionlog.add_exceptionlog"
 
 
-class ExceptionLogDetailView(RoleRequiredMixin, DetailView):
+class ExceptionLogDetailView(PermissionRequiredMixin, DetailView):
     model = ExceptionLog
-    roles = ("manager", "staff")
+    permission_required = "exceptionlog.view_exceptionlog"
 
 
-class ExceptionLogDeleteView(RoleRequiredMixin, DeleteView):
+class ExceptionLogDeleteView(PermissionRequiredMixin, DeleteView):
     model = ExceptionLog
     success_url = reverse_lazy("exceptionlog-list")
-    roles = ("manager",)
+    permission_required = "exceptionlog.delete_exceptionlog"

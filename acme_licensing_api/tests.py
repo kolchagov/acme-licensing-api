@@ -66,7 +66,7 @@ class AccountEmailTests(TestCase):
         return mail.outbox[0].body
 
     def test_admin_gets__admin_welcome(self):
-        body = self.prepare_test_user("admin", is_staff=True)
+        body = self.prepare_test_user("admin", is_superuser=True)
         self.assertIn("Welcome to our Team, admin!", body)
 
     def test_superuser_without_staff_flag__gets_admin_welcome(self):

@@ -13,9 +13,9 @@ PERMISSION_GROUPS = {
         ("products", "product", ALL_ACTIONS),
         ("exceptionlog", "exceptionlog", ALL_ACTIONS),
     ],
-    # Distributor: own customers in full, licenses without edit/delete, no trials
+    # Distributor: own customers in full, licenses without edit/delete, no trials.
     settings.DISTRIBUTOR_GROUP: [
-        ("customers", "customer", ALL_ACTIONS),
+        ("customers", "customer", ("add", "view")),
         ("licenses", "license", ("add", "view")),
         ("products", "product", ("view",)),
     ],

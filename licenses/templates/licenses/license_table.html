@@ -20,7 +20,7 @@
                     <td>{{ license.license_date }}</td>
                     <td>{{ license.expiry_date|default:"-" }}</td>
                     <td class="text-nowrap">
-                        {% if user.role != 'distributor' %}
+                        {% if perms.licenses.change_license %}
                             <a class="btn btn-sm btn-outline-secondary" href="{% url 'license-update' license.pk %}">Edit</a>
                             <a class="btn btn-sm btn-outline-danger" href="{% url 'license-delete' license.pk %}">Delete</a>
                         {% endif %}

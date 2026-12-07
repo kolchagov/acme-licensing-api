@@ -16,7 +16,7 @@
             </div>
             <div class="card-footer d-flex justify-content-end gap-2">
                 <a class="btn btn-link me-auto" href="{% url 'product-list' %}">Back to products</a>
-                {% if user.role == 'manager' %}
+                {% if perms.products.change_product %}
                     <a class="btn btn-outline-secondary" href="{% url 'product-edit' product.pk %}">Edit</a>
                     <a class="btn btn-outline-danger" href="{% url 'product-delete' product.pk %}">Delete</a>
                 {% endif %}

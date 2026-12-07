@@ -2,13 +2,11 @@ from django.conf import settings
 from django.urls import reverse_lazy
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
-from accounts.mixins import RoleRequiredMixin
+from accounts.mixins import PermissionRequiredMixin, has_perm
 from customers.models import Customer
 from licenses.forms import LicenseForm
 from licenses.models import License
 from products.models import Product
-
-ALL_ROLES = ("manager", "staff", "distributor")
 
 
 class DistributorOwnLicensesMixin:
@@ -16,14 +14,14 @@ class DistributorOwnLicensesMixin:
 
     def get_queryset(self):
         queryset = super().get_queryset()
-        if self.request.user.role == "distributor":
-            return queryset.filter(customer__owner=self.request.user)
-        return queryset
+        if has_perm(self.request.user, "licenses.change_license"):
+            return queryset
+        return queryset.filter(customer__owner=self.request.user)
 
 
-class LicenseListView(DistributorOwnLicensesMixin, RoleRequiredMixin, ListView):
+class LicenseListView(DistributorOwnLicensesMixin, PermissionRequiredMixin, ListView):
     model = License
-    roles = ALL_ROLES
+    permission_required = "licenses.view_license"
     paginate_by = settings.PAGE_SIZE
     ordering = ["-license_date", "-id"]
 
@@ -40,23 +38,23 @@ class LicenseListView(DistributorOwnLicensesMixin, RoleRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         customers = Customer.objects.all()  # Meta.ordering is by name
-        if self.request.user.role == "distributor":
+        if not has_perm(self.request.user, "licenses.change_license"):
             customers = customers.filter(owner=self.request.user)
         context["customers"] = customers
         context["apps"] = Product.objects.order_by("name", "code")
         return context
 
 
-class LicenseDetailView(DistributorOwnLicensesMixin, RoleRequiredMixin, DetailView):
+class LicenseDetailView(DistributorOwnLicensesMixin, PermissionRequiredMixin, DetailView):
     model = License
-    roles = ALL_ROLES
+    permission_required = "licenses.view_license"
 
 
-class LicenseCreateView(RoleRequiredMixin, CreateView):
+class LicenseCreateView(PermissionRequiredMixin, CreateView):
     model = License
     form_class = LicenseForm
     success_url = reverse_lazy("license-list")
-    roles = ALL_ROLES
+    permission_required = "licenses.add_license"
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -71,14 +69,14 @@ class LicenseCreateView(RoleRequiredMixin, CreateView):
             initial["trial_code"] = trial_code
         return initial
 
-class LicenseUpdateView(RoleRequiredMixin, UpdateView):
+class LicenseUpdateView(PermissionRequiredMixin, UpdateView):
     model = License
     form_class = LicenseForm
     success_url = reverse_lazy("license-list")
-    roles = ("manager", "staff")
+    permission_required = "licenses.change_license"
 
 
-class LicenseDeleteView(RoleRequiredMixin, DeleteView):
+class LicenseDeleteView(PermissionRequiredMixin, DeleteView):
     model = License
     success_url = reverse_lazy("license-list")
-    roles = ("manager", "staff")
+    permission_required = "licenses.delete_license"
