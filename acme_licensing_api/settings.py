@@ -63,6 +63,7 @@ CELERY_RESULT_BACKEND = os.getenv('CELERY_RESULT_BACKEND', 'redis://127.0.0.1:63
 
 #email
 EMAIL_FROM=os.getenv('EMAIL_FROM', 'no-reply@localhost')
+DEFAULT_FROM_EMAIL = EMAIL_FROM # this is used by password reset views
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = os.getenv('EMAIL_HOST', 'localhost')
 EMAIL_PORT = os.getenv('EMAIL_PORT', '1025')

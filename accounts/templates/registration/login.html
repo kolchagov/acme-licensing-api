@@ -10,7 +10,8 @@
                         {% csrf_token %}
                         {% include 'bs5/form.html' %}
                     </div>
-                    <div class="card-footer d-flex justify-content-end">
+                    <div class="card-footer d-flex justify-content-between align-items-center">
+                        <a class="btn btn-link px-0" href="{% url 'password_reset' %}">Forgot password?</a>
                         <button type="submit" class="btn btn-primary">Log in</button>
                     </div>
                 </form>

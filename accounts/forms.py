@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm as DjangoPasswordChangeForm, \
+    PasswordResetForm as DjangoPasswordResetForm, SetPasswordForm as DjangoSetPasswordForm, \
     UserChangeForm, UserCreationForm
 from django.contrib.auth.models import Group
 from django.conf import settings
@@ -42,6 +43,14 @@ PROFILE_HELP_TEXTS = {
 
 
 class LoginForm(BootstrapForm, AuthenticationForm):
+    pass
+
+
+class PasswordResetRequestForm(BootstrapForm, DjangoPasswordResetForm):
+    pass
+
+
+class SetNewPasswordForm(BootstrapForm, DjangoSetPasswordForm):
     pass
 
 
